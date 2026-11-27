@@ -6,12 +6,12 @@
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
-    <title>نظام إدارة البوكلت والمطبعة | Booklet Management System</title>
+    <title>TIBA Language Academy | نظام إدارة البوكلت والمطبعة</title>
     
-    <!-- Google Fonts (Non-blocking load) -->
+    <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Inter:wght@400;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
     
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -39,7 +39,6 @@
     </script>
 
     <style>
-        /* تنسيقات أساسية مدمجة لضمان عمل الصفحة فوراً حتى قبل تحميل أي مكتبة خارجية */
         *, *::before, *::after { box-sizing: border-box; }
         body {
             margin: 0;
@@ -58,13 +57,35 @@
 
         .hidden { display: none !important; }
 
-        .app-bg {
-            background-image: radial-gradient(at 0% 0%, rgba(29, 78, 216, 0.07) 0px, transparent 55%),
-                              radial-gradient(at 100% 100%, rgba(13, 148, 136, 0.06) 0px, transparent 55%);
+        /* شريط الهيدر البانورامي المتبدل كل 10 ثوانٍ */
+        .hero-header-wrapper {
+            position: relative;
+            overflow: hidden;
+            border-bottom: 3px solid #be123c;
         }
-        .dark .app-bg {
-            background-image: radial-gradient(at 0% 0%, rgba(30, 58, 138, 0.22) 0px, transparent 55%),
-                              radial-gradient(at 100% 100%, rgba(15, 118, 110, 0.14) 0px, transparent 55%);
+        .hero-slide {
+            position: absolute;
+            inset: 0;
+            background-size: cover;
+            background-position: center;
+            opacity: 0;
+            transition: opacity 1.5s ease-in-out, transform 10s linear;
+            transform: scale(1);
+        }
+        .hero-slide.active {
+            opacity: 1;
+            transform: scale(1.06);
+        }
+        .hero-overlay {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(90deg, rgba(15, 23, 42, 0.86) 0%, rgba(15, 23, 42, 0.72) 50%, rgba(15, 23, 42, 0.88) 100%);
+        }
+        .hero-glass-bar {
+            background: rgba(15, 23, 42, 0.45);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.14);
         }
 
         .glass-panel {
@@ -79,7 +100,7 @@
         }
 
         .glass-card {
-            background: rgba(248, 250, 252, 0.82);
+            background: rgba(248, 250, 252, 0.85);
             border: 1px solid rgba(226, 232, 240, 0.9);
         }
         .dark .glass-card {
@@ -87,22 +108,21 @@
             border: 1px solid rgba(51, 65, 85, 0.55);
         }
 
-        .grade-pill {
-            transition: all 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+        .grade-card {
+            transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
             cursor: pointer;
         }
-        .grade-pill:hover { transform: translateY(-2px); }
-        .grade-pill.active-grade {
-            border-color: #1d4ed8 !important;
-            box-shadow: 0 8px 20px -4px rgba(29, 78, 216, 0.22);
+        .grade-card:hover {
+            transform: translateY(-3px);
         }
-        .dark .grade-pill.active-grade {
-            border-color: #3b82f6 !important;
-            box-shadow: 0 8px 20px -4px rgba(59, 130, 246, 0.25);
+        .grade-card.selected {
+            ring: 2px;
+            transform: translateY(-3px) scale(1.02);
+            box-shadow: 0 12px 24px -6px rgba(15, 23, 42, 0.2);
         }
 
         .z-header { z-index: 40; }
-        .z-dropdown { z-index: 70; }
+        .z-dropdown { z-index: 80; }
         .z-modal { z-index: 100; }
         .z-login { z-index: 110; }
         .z-toast { z-index: 130; }
@@ -114,21 +134,21 @@
         }
     </style>
 </head>
-<body class="app-bg">
+<body>
 
     <!-- ===================================================================== -->
     <!-- LOGIN SCREEN                                                          -->
     <!-- ===================================================================== -->
-    <div id="login-screen" class="fixed inset-0 z-login flex items-center justify-center p-4 bg-slate-100/95 dark:bg-slate-950/95 app-bg backdrop-blur-md">
+    <div id="login-screen" class="fixed inset-0 z-login flex items-center justify-center p-4 bg-slate-900/95 backdrop-blur-md">
         <div class="glass-panel w-full max-w-md rounded-2xl shadow-2xl p-8 space-y-6">
             
             <div class="flex items-center justify-between">
                 <div class="flex items-center gap-2 text-xs font-semibold text-emerald-700 dark:text-emerald-400">
-                    <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-                    <span>TIBA Cloud Sync</span>
+                    <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                    <span>TIBA Language Academy</span>
                 </div>
                 <div class="flex items-center gap-1.5">
-                    <button type="button" onclick="toggleLanguage()" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-200/70 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-blue-600 hover:text-white transition-colors">
+                    <button type="button" onclick="toggleLanguage()" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-200/70 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-rose-600 hover:text-white transition-colors">
                         <span id="login-lang-label">EN</span>
                     </button>
                     <button type="button" onclick="toggleTheme()" class="p-1.5 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-800">
@@ -139,14 +159,12 @@
             </div>
 
             <div class="text-center space-y-2 pt-1">
-                <svg class="clean-icon w-12 h-12 mx-auto text-blue-700 dark:text-blue-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6">
+                <svg class="clean-icon w-12 h-12 mx-auto text-rose-600 dark:text-rose-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25" />
                 </svg>
-                <h1 data-i18n="app_title" class="text-xl font-extrabold text-slate-900 dark:text-white">
-                    نظام إدارة البوكلت والمطبعة
-                </h1>
-                <p data-i18n="login_subtitle" class="text-xs text-slate-500 dark:text-slate-400">
-                    سجّل الدخول للمتابعة وإدارة دورة طباعة الكتب المدرسية
+                <h1 class="text-xl font-extrabold text-rose-600 dark:text-rose-400">TIBA Language Academy</h1>
+                <p data-i18n="login_subtitle" class="text-xs text-slate-500 dark:text-slate-400 font-semibold">
+                    نظام إدارة البوكلت والمطبعة — A School... To Rely On
                 </p>
             </div>
 
@@ -162,7 +180,7 @@
 
                 <div id="login-error" class="hidden text-xs font-semibold text-rose-600 dark:text-rose-400 bg-rose-500/10 border border-rose-500/20 rounded-lg px-3 py-2 text-center"></div>
 
-                <button type="submit" id="login-submit-btn" data-i18n="btn_login" class="w-full py-2.5 rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-sm font-bold shadow-md transition-all">
+                <button type="submit" id="login-submit-btn" data-i18n="btn_login" class="w-full py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-bold shadow-md transition-all">
                     تسجيل الدخول
                 </button>
             </form>
@@ -174,88 +192,108 @@
     <!-- ===================================================================== -->
     <div id="app-shell" class="hidden flex-1 flex flex-col">
 
-        <!-- Top Navigation Bar -->
-        <header class="glass-panel sticky top-0 z-header shadow-sm">
-            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                <div class="flex flex-wrap items-center justify-between min-h-[4.25rem] py-2 gap-3">
+        <!-- ================================================================= -->
+        <!-- HERO BANNER HEADER (شبيه بتصميم TIBA Transportation System)      -->
+        <!-- ================================================================= -->
+        <header class="hero-header-wrapper z-header shadow-lg">
+            <!-- حاوية الصور المتبدلة كل 10 ثوانٍ -->
+            <div id="hero-slideshow-container"></div>
+            <div class="hero-overlay"></div>
+
+            <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5">
+                <div class="hero-glass-bar rounded-2xl px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-4">
                     
-                    <div class="flex items-center gap-3">
-                        <svg class="clean-icon w-7 h-7 text-blue-700 dark:text-blue-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25" />
+                    <!-- الهوية والشعار -->
+                    <div class="flex items-center gap-3.5">
+                        <!-- شعار T.L.A نظيف بدون خلفية بيضاء -->
+                        <svg class="clean-icon w-11 h-11 text-rose-500 shrink-0" viewBox="0 0 64 64" fill="none">
+                            <circle cx="32" cy="32" r="28" stroke="currentColor" stroke-width="2.5" stroke-dasharray="4 2"/>
+                            <circle cx="32" cy="32" r="22" stroke="#ffffff" stroke-width="1.5" stroke-opacity="0.7"/>
+                            <text x="32" y="37" text-anchor="middle" fill="#ffffff" font-family="Inter, sans-serif" font-weight="800" font-size="14">T.L.A</text>
                         </svg>
                         <div>
-                            <h1 data-i18n="app_title" class="text-base sm:text-lg font-extrabold tracking-tight text-slate-900 dark:text-white leading-tight">
-                                نظام إدارة البوكلت والمطبعة
+                            <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-rose-500 leading-tight">
+                                TIBA Language Academy
                             </h1>
-                            <p data-i18n="app_subtitle" class="text-[11px] text-slate-500 dark:text-slate-400">
-                                متابعة الطباعة، العينات، والتسليم المدرسي
-                            </p>
+                            <div class="flex flex-wrap items-center gap-3 text-[11px] sm:text-xs text-slate-200 mt-0.5">
+                                <span data-i18n="app_title" class="font-bold text-white">نظام إدارة البوكلت والمطبعة</span>
+                                <span class="text-slate-400">|</span>
+                                <span class="italic text-slate-300">A School... To Rely On</span>
+                            </div>
                         </div>
                     </div>
 
-                    <!-- التبويبات الثلاثة الرئيسية -->
-                    <nav class="flex items-center gap-1.5 bg-slate-200/70 dark:bg-slate-800/80 p-1 rounded-xl">
-                        <button onclick="switchMainTab('press')" id="tab-btn-press" class="tab-btn flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-white dark:bg-slate-700 text-blue-700 dark:text-blue-300 shadow-sm">
+                    <!-- التبويبات الثلاثة الرئيسية في المنتصف -->
+                    <nav class="flex items-center gap-1.5 bg-slate-950/60 border border-white/10 p-1 rounded-xl">
+                        <button onclick="switchMainTab('press')" id="tab-btn-press" class="tab-btn px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all bg-rose-600 text-white shadow">
                             <span data-i18n="tab_press">المطبعة والعينات</span>
                         </button>
-                        <button onclick="switchMainTab('delivery')" id="tab-btn-delivery" class="tab-btn flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all text-slate-600 dark:text-slate-300">
+                        <button onclick="switchMainTab('delivery')" id="tab-btn-delivery" class="tab-btn px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-300 hover:text-white">
                             <span data-i18n="tab_delivery">التسليم للمدرسين</span>
                         </button>
-                        <button onclick="switchMainTab('library')" id="tab-btn-library" class="tab-btn flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all text-slate-600 dark:text-slate-300">
+                        <button onclick="switchMainTab('library')" id="tab-btn-library" class="tab-btn px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-300 hover:text-white">
                             <span data-i18n="tab_library">المكتبة</span>
                         </button>
                     </nav>
 
-                    <!-- أدوات التحكم -->
-                    <div class="flex items-center gap-2">
-                        <div class="hidden md:flex items-center gap-2 px-3 py-1 rounded-xl bg-slate-200/60 dark:bg-slate-800/80 border border-slate-300/60 dark:border-slate-700/60">
-                            <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-                            <span id="current-user-name" class="text-xs font-bold text-slate-800 dark:text-slate-100">Admin</span>
-                            <span id="current-user-role" class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-blue-600/15 text-blue-700 dark:text-blue-300">مدير</span>
+                    <!-- أدوات التحكم اليمنى/اليسرى (مطابقة لهيدر الصورة: زر خروج + بطاقة المستخدم + قائمة Menu + إشعارات) -->
+                    <div class="flex items-center gap-2.5">
+                        
+                        <!-- زر تسجيل الخروج الدائري الأحمر -->
+                        <button onclick="logoutUser()" title="تسجيل الخروج" class="w-9 h-9 rounded-full bg-rose-600 hover:bg-rose-700 text-white flex items-center justify-center shadow transition-transform active:scale-95">
+                            <svg class="clean-icon w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M5.636 5.636a9 9 0 1012.728 0M12 3v9" />
+                            </svg>
+                        </button>
+
+                        <!-- بطاقة المستخدم الحالي + زر اللغة -->
+                        <div class="flex items-center gap-2 bg-slate-900/70 border border-white/15 rounded-full px-3 py-1">
+                            <span id="current-user-name" class="text-xs font-bold text-white max-w-[120px] truncate">Admin</span>
+                            <button onclick="toggleLanguage()" title="Switch Language" class="px-2 py-0.5 rounded-full bg-white text-slate-900 text-[10px] font-extrabold hover:bg-rose-500 hover:text-white transition-colors">
+                                <span id="lang-label">EN</span>
+                            </button>
                         </div>
 
-                        <!-- إشعارات المهام -->
+                        <!-- أيقونة إشعارات المهام -->
                         <div class="relative" id="notif-wrapper">
-                            <button onclick="toggleNotifDropdown()" title="إشعارات المهام" class="relative p-2 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-800">
-                                <svg class="clean-icon w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                            <button onclick="toggleNotifDropdown()" title="إشعارات المهام" class="relative p-2 rounded-xl bg-slate-900/70 border border-white/15 text-white hover:bg-slate-800 transition-colors">
+                                <svg class="clean-icon w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M14.857 17.082a23.848 23.848 0 005.454-1.31A8.967 8.967 0 0118 9.75v-.7V9A6 6 0 006 9v.75a8.967 8.967 0 01-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 01-5.714 0m5.714 0a3 3 0 11-5.714 0" />
                                 </svg>
-                                <span id="notif-badge" class="hidden absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-600 text-white text-[10px] font-bold flex items-center justify-center">0</span>
+                                <span id="notif-badge" class="hidden absolute -top-1 -right-1 min-w-[17px] h-[17px] px-1 rounded-full bg-rose-600 text-white text-[10px] font-bold flex items-center justify-center">0</span>
                             </button>
 
                             <div id="notif-dropdown" class="hidden absolute mt-2 w-80 sm:w-96 glass-panel bg-white dark:bg-slate-900 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-700 z-dropdown overflow-hidden ltr:right-0 rtl:left-0">
                                 <div class="px-4 py-3 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
                                     <span data-i18n="notif_title" class="text-xs font-bold text-slate-800 dark:text-white">المهام والإجراءات المطلوبة</span>
-                                    <span id="notif-count-label" class="text-[11px] font-semibold text-blue-600 dark:text-blue-400">0</span>
+                                    <span id="notif-count-label" class="text-[11px] font-semibold text-rose-600">0</span>
                                 </div>
                                 <div id="notif-list" class="max-h-80 overflow-y-auto divide-y divide-slate-200/70 dark:divide-slate-800"></div>
                             </div>
                         </div>
 
-                        <!-- إدارة المستخدمين -->
-                        <button id="btn-users-admin" onclick="openUsersModal()" title="إدارة المستخدمين" class="hidden p-2 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-800">
-                            <svg class="clean-icon w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M15 19.128a9.38 9.38 0 002.625.372 9.337 9.337 0 004.121-.952 4.125 4.125 0 00-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 018.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0111.964-3.07M12 6.375a3.375 3.375 0 11-6.75 0 3.375 3.375 0 016.75 0zm8.25 2.25a2.625 2.625 0 11-5.25 0 2.625 2.625 0 015.25 0z" />
-                            </svg>
-                        </button>
+                        <!-- قائمة Menu المنسدلة (تضم المظهر، المستخدمين، المزامنة) -->
+                        <div class="relative" id="menu-wrapper">
+                            <button onclick="toggleMenuDropdown()" class="flex items-center gap-1.5 bg-white hover:bg-slate-100 text-slate-900 text-xs font-extrabold px-3.5 py-2 rounded-xl shadow transition-colors">
+                                <span>▾ Menu</span>
+                            </button>
 
-                        <!-- تبديل اللغة -->
-                        <button onclick="toggleLanguage()" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-slate-200/70 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-blue-600 hover:text-white transition-colors">
-                            <span id="lang-label">EN</span>
-                        </button>
+                            <div id="menu-dropdown" class="hidden absolute mt-2 w-56 glass-panel bg-white dark:bg-slate-900 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-700 z-dropdown overflow-hidden ltr:right-0 rtl:left-0 py-1.5 text-xs font-bold">
+                                <button onclick="toggleTheme(); toggleMenuDropdown();" class="w-full text-start px-4 py-2.5 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 flex items-center justify-between">
+                                    <span data-i18n="menu_theme">الوضع الليلي / النهاري</span>
+                                    <span>🌓</span>
+                                </button>
+                                <button id="btn-users-admin" onclick="openUsersModal(); toggleMenuDropdown();" class="hidden w-full text-start px-4 py-2.5 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 flex items-center justify-between">
+                                    <span data-i18n="menu_users">إدارة المستخدمين</span>
+                                    <span>👥</span>
+                                </button>
+                                <button onclick="syncDefaultDataToSupabase(); toggleMenuDropdown();" class="w-full text-start px-4 py-2.5 hover:bg-slate-100 dark:hover:bg-slate-800 text-emerald-700 dark:text-emerald-400 flex items-center justify-between">
+                                    <span data-i18n="menu_sync">مزامنة مع السحابة</span>
+                                    <span>☁️</span>
+                                </button>
+                            </div>
+                        </div>
 
-                        <!-- الوضع الليلي / النهاري -->
-                        <button onclick="toggleTheme()" class="p-2 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-800">
-                            <svg class="clean-icon w-5 h-5 hidden dark:block" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2.25m6.364.386l-1.591 1.591M21 12h-2.25m-.386 6.364l-1.591-1.591M12 18.75V21m-4.773-4.227l-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0z" /></svg>
-                            <svg class="clean-icon w-5 h-5 block dark:hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M21.752 15.002A9.718 9.718 0 0118 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 003 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 009.002-5.998z" /></svg>
-                        </button>
-
-                        <!-- تسجيل الخروج -->
-                        <button onclick="logoutUser()" title="تسجيل الخروج" class="p-2 rounded-lg text-rose-600 dark:text-rose-400 hover:bg-rose-500/10">
-                            <svg class="clean-icon w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15M12 9l-3 3m0 0l3 3m-3-3h12.75" />
-                            </svg>
-                        </button>
                     </div>
                 </div>
             </div>
@@ -267,9 +305,9 @@
             <!-- TAB 1: المطبعة والعينات -->
             <section id="view-press" class="space-y-6">
                 
-                <!-- بطاقات الإحصائيات -->
+                <!-- بطاقات الإحصائيات السريعة -->
                 <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
-                    <div class="glass-panel rounded-2xl p-4 border-s-4 border-s-slate-500">
+                    <div class="glass-panel rounded-2xl p-4 border-s-4 border-s-slate-600">
                         <div data-i18n="stat_total" class="text-xs text-slate-500 dark:text-slate-400 font-semibold">إجمالي المواد المفعلة</div>
                         <div id="stat-total" class="text-2xl font-extrabold text-slate-900 dark:text-white mt-1">0</div>
                     </div>
@@ -287,26 +325,31 @@
                     </div>
                 </div>
 
-                <!-- بطاقات الصفوف الدراسية جنباً إلى جنب -->
-                <div class="space-y-2.5">
+                <!-- ========================================================= -->
+                <!-- شبكة بطاقات الصفوف الدراسية الـ 14 ملونة وجنباً إلى جنب   -->
+                <!-- ========================================================= -->
+                <div class="space-y-3">
                     <div class="flex flex-wrap items-center justify-between gap-2">
-                        <h2 data-i18n="grades_grid_title" class="text-xs font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                            المراحل والصفوف الدراسية (اضغط على الصف لعرض مواده)
+                        <h2 data-i18n="grades_grid_title" class="text-xs sm:text-sm font-extrabold text-slate-700 dark:text-slate-200">
+                            الصفوف الدراسية (اضغط على أي صف لإضافة أو متابعة مواده)
                         </h2>
                         <div class="flex items-center gap-2">
-                            <button onclick="openBulkAssignModal()" class="admin-only flex items-center gap-1.5 bg-blue-700 hover:bg-blue-800 text-white text-xs font-bold px-3.5 py-1.5 rounded-xl shadow-sm">
+                            <button onclick="openBulkAssignModal()" class="admin-only flex items-center gap-1.5 bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold px-3.5 py-2 rounded-xl shadow-sm transition-colors">
                                 <span data-i18n="btn_assign_subjects">+ تفعيل / إدارة مواد الصف</span>
                             </button>
-                            <button onclick="openNewSubjectModal()" class="admin-only flex items-center gap-1 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-600 text-xs font-bold px-3 py-1.5 rounded-xl">
+                            <button onclick="openNewSubjectModal()" class="admin-only flex items-center gap-1 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-600 text-xs font-bold px-3.5 py-2 rounded-xl hover:bg-slate-50">
                                 <span data-i18n="btn_new_subject">+ مادة جديدة</span>
                             </button>
                         </div>
                     </div>
 
-                    <div id="grades-cards-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 lg:grid-cols-7 gap-2.5"></div>
+                    <!-- الصفوف ملونة وجنباً إلى جنب -->
+                    <div id="grades-cards-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 lg:grid-cols-7 gap-2.5">
+                        <!-- يتم توليد البطاقات الملونة هنا دائماً -->
+                    </div>
                 </div>
 
-                <!-- شريط تفاصيل الصف المختار + الفلتر + المواد التي لم تُستلم -->
+                <!-- شريط تفاصيل الصف المختار + المواد التي لم تُسجّل / لم تُستلم -->
                 <div id="selected-grade-panel" class="glass-panel rounded-2xl p-4 space-y-4">
                     <div class="flex flex-wrap items-center justify-between gap-3">
                         <div class="flex flex-wrap items-center gap-3">
@@ -339,11 +382,11 @@
                         </div>
                     </div>
 
-                    <!-- تنبيه المواد التي لم تُستلم أو لم تُفعل بعد لهذا الصف -->
+                    <!-- شريط المواد التي لم تُسجّل / لم تُستلم بعد لهذا الصف -->
                     <div id="missing-subjects-banner" class="hidden pt-3 border-t border-slate-200/70 dark:border-slate-700/70">
                         <div class="flex flex-wrap items-center gap-2">
                             <span data-i18n="lbl_unassigned_subs" class="text-xs font-bold text-amber-700 dark:text-amber-400">
-                                مواد لم تُسجّل / لم تُستلم لهذا الصف:
+                                مواد لم تُسجّل / لم تُستلم لهذا الصف (اضغط لإضافتها):
                             </span>
                             <div id="missing-subjects-chips" class="flex flex-wrap gap-1.5"></div>
                         </div>
@@ -373,7 +416,7 @@
 
                     <div id="empty-state" class="hidden py-12 text-center px-4">
                         <p data-i18n="empty_msg" class="text-slate-500 dark:text-slate-400 text-sm font-medium">لا توجد مواد مفعلة لهذا الاختيار حالياً.</p>
-                        <button onclick="openBulkAssignModal()" data-i18n="empty_cta" class="admin-only mt-3 inline-flex items-center gap-1.5 text-blue-700 dark:text-blue-400 text-sm font-semibold hover:underline">
+                        <button onclick="openBulkAssignModal()" data-i18n="empty_cta" class="admin-only mt-3 inline-flex items-center gap-1.5 text-rose-600 dark:text-rose-400 text-sm font-bold hover:underline">
                             + اضغط هنا لتفعيل المواد للصفوف الدراسية
                         </button>
                     </div>
@@ -385,7 +428,7 @@
                 <div class="glass-panel rounded-2xl p-12 text-center max-w-xl mx-auto mt-8">
                     <h2 data-i18n="delivery_title" class="text-lg font-bold text-slate-800 dark:text-white">قسم التسليم للمدرسين والفصول</h2>
                     <p data-i18n="delivery_desc" class="text-sm text-slate-500 dark:text-slate-400 mt-2 leading-relaxed">
-                        هذا القسم مخصص لتوزيع البوكلت المستلم على مدرسي كل فصل وحصر العجز والزيادة. سيتم بناؤه فور الانتهاء من اعتماد دورة المطبعة.
+                        هذا القسم مخصص لتوزيع البوكلت المستلم على مدرسي كل فصل وحصر العجز والزيادة.
                     </p>
                 </div>
             </section>
@@ -395,7 +438,7 @@
                 <div class="glass-panel rounded-2xl p-12 text-center max-w-xl mx-auto mt-8">
                     <h2 data-i18n="library_title" class="text-lg font-bold text-slate-800 dark:text-white">قسم المكتبة</h2>
                     <p data-i18n="library_desc" class="text-sm text-slate-500 dark:text-slate-400 mt-2 leading-relaxed">
-                        مساحة مخصصة لإدارة عهدة المكتبة وسجلاتها. جاهزة للتخصيص حسب متطلباتك في المرحلة القادمة.
+                        مساحة مخصصة لإدارة عهدة المكتبة وسجلاتها.
                     </p>
                 </div>
             </section>
@@ -409,7 +452,7 @@
             
             <div class="px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
                 <div>
-                    <span id="modal-grade-badge" class="text-xs font-bold px-2.5 py-0.5 rounded bg-blue-500/10 text-blue-700 dark:text-blue-300">الصف</span>
+                    <span id="modal-grade-badge" class="text-xs font-bold px-2.5 py-0.5 rounded bg-rose-500/10 text-rose-700 dark:text-rose-300">الصف</span>
                     <h3 id="modal-title" class="text-lg font-bold text-slate-900 dark:text-white mt-1">تفاصيل دورة البوكلت</h3>
                 </div>
                 <button onclick="closeOrderModal()" class="text-slate-400 hover:text-slate-700 dark:hover:text-white p-1.5 rounded-lg">✕</button>
@@ -549,7 +592,7 @@
         <div class="glass-panel bg-white dark:bg-slate-900 w-full max-w-xl max-h-[90vh] rounded-2xl shadow-2xl flex flex-col overflow-hidden">
             <div class="px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
                 <div>
-                    <span id="tl-grade-badge" class="text-xs font-bold px-2.5 py-0.5 rounded bg-blue-500/10 text-blue-700 dark:text-blue-300">الصف</span>
+                    <span id="tl-grade-badge" class="text-xs font-bold px-2.5 py-0.5 rounded bg-rose-500/10 text-rose-700 dark:text-rose-300">الصف</span>
                     <h3 id="tl-title" class="text-base sm:text-lg font-bold text-slate-900 dark:text-white mt-1">السجل الزمني الكامل</h3>
                 </div>
                 <button onclick="closeTimelineModal()" class="text-slate-400 hover:text-slate-700 p-1.5 rounded-lg">✕</button>
@@ -587,7 +630,7 @@
             </div>
             <div class="px-6 py-4 border-t border-slate-200 dark:border-slate-800 flex justify-end gap-2">
                 <button onclick="closeBulkModal()" data-i18n="btn_cancel" class="px-4 py-2 text-sm font-semibold text-slate-600">إلغاء</button>
-                <button onclick="submitBulkAssign()" data-i18n="btn_apply_subjects" class="px-5 py-2 bg-blue-700 text-white text-sm font-bold rounded-lg">حفظ تعديلات الصف</button>
+                <button onclick="submitBulkAssign()" data-i18n="btn_apply_subjects" class="px-5 py-2 bg-rose-600 hover:bg-rose-700 text-white text-sm font-bold rounded-lg">حفظ تعديلات الصف</button>
             </div>
         </div>
     </div>
@@ -649,6 +692,58 @@
     <div id="toast" class="fixed bottom-5 left-5 z-toast hidden bg-slate-900 text-white px-4 py-3 rounded-xl shadow-lg text-sm font-medium border border-slate-700"></div>
 
     <script>
+        // =========================================================================
+        // 1. صور الهيدر البانورامي المتبدلة كل 10 ثوانٍ
+        // ضع صورك الـ 8 على GitHub بأسماء slide1.jpg .. slide8.jpg أو ضع روابطها هنا
+        // =========================================================================
+        const BANNER_IMAGES = [
+            "slide1.jpg",
+            "slide2.jpg",
+            "slide3.jpg",
+            "slide4.jpg",
+            "slide5.jpg",
+            "slide6.jpg",
+            "slide7.jpg",
+            "slide8.jpg"
+        ];
+        const FALLBACK_BANNER = "https://images.unsplash.com/photo-1541339907198-e08756dedf3f?auto=format&fit=crop&w=1600&q=80";
+
+        // =========================================================================
+        // 2. البيانات الأساسية المدمجة للصفوف الـ 14 والمواد الـ 13 (تظهر دائماً فوراً)
+        // =========================================================================
+        const BUILTIN_GRADES = [
+            { id: 'g-play', name: 'Play School', sort_order: 1, student_count: 0, stage: 'early' },
+            { id: 'g-kg1',  name: 'KG 1',        sort_order: 2, student_count: 0, stage: 'early' },
+            { id: 'g-kg2',  name: 'KG 2',        sort_order: 3, student_count: 0, stage: 'early' },
+            { id: 'g-j1',   name: 'Junior 1',    sort_order: 4, student_count: 0, stage: 'junior' },
+            { id: 'g-j2',   name: 'Junior 2',    sort_order: 5, student_count: 0, stage: 'junior' },
+            { id: 'g-j3',   name: 'Junior 3',    sort_order: 6, student_count: 0, stage: 'junior' },
+            { id: 'g-j4',   name: 'Junior 4',    sort_order: 7, student_count: 0, stage: 'junior' },
+            { id: 'g-j5',   name: 'Junior 5',    sort_order: 8, student_count: 0, stage: 'junior' },
+            { id: 'g-j6',   name: 'Junior 6',    sort_order: 9, student_count: 0, stage: 'junior' },
+            { id: 'g-m1',   name: 'Middle 1',    sort_order: 10, student_count: 0, stage: 'middle' },
+            { id: 'g-m2',   name: 'Middle 2',    sort_order: 11, student_count: 0, stage: 'middle' },
+            { id: 'g-m3',   name: 'Middle 3',    sort_order: 12, student_count: 0, stage: 'middle' },
+            { id: 'g-s1',   name: 'Senior 1',    sort_order: 13, student_count: 0, stage: 'senior' },
+            { id: 'g-s2',   name: 'Senior 2',    sort_order: 14, student_count: 0, stage: 'senior' }
+        ];
+
+        const BUILTIN_SUBJECTS = [
+            { id: 's-ar',    name: 'لغة عربية',           name_en: 'Arabic',         code: 'AR',    is_kg_only: false },
+            { id: 's-en',    name: 'لغة إنجليزية',        name_en: 'English',        code: 'EN',    is_kg_only: false },
+            { id: 's-fr',    name: 'فرنساوي',             name_en: 'French',         code: 'FR',    is_kg_only: false },
+            { id: 's-de',    name: 'ألماني (جيرمان)',     name_en: 'German',         code: 'DE',    is_kg_only: false },
+            { id: 's-math',  name: 'رياضيات (ماث)',       name_en: 'Math',           code: 'MATH',  is_kg_only: false },
+            { id: 's-sci',   name: 'علوم (ساينس)',        name_en: 'Science',        code: 'SCI',   is_kg_only: false },
+            { id: 's-soc',   name: 'دراسات اجتماعية',     name_en: 'Social Studies', code: 'SOC',   is_kg_only: false },
+            { id: 's-qur',   name: 'قرآن كريم',           name_en: 'Quran',          code: 'QUR',   is_kg_only: false },
+            { id: 's-ict',   name: 'تكنولوجيا المعلومات', name_en: 'ICT',            code: 'ICT',   is_kg_only: false },
+            { id: 's-kgar',  name: 'KG عربي',             name_en: 'KG Arabic',      code: 'KG-AR', is_kg_only: true },
+            { id: 's-kgen',  name: 'KG إنجليزي',          name_en: 'KG English',     code: 'KG-EN', is_kg_only: true },
+            { id: 's-art',   name: 'تربية فنية',          name_en: 'Art',            code: 'ART',   is_kg_only: false },
+            { id: 's-mus',   name: 'تربية موسيقية',       name_en: 'Music',          code: 'MUS',   is_kg_only: false }
+        ];
+
         const SUPABASE_URL = "https://qvbuuhcskfmbfiqcjllv.supabase.co";
         const SUPABASE_KEY = "sb_publishable_2uaL_DYZhhJPXnmp2QgGiw_0pXk-36o";
 
@@ -660,8 +755,8 @@
         } catch (e) { console.error(e); }
 
         let currentUser = null;
-        let gradesList = [];
-        let subjectsList = [];
+        let gradesList = [...BUILTIN_GRADES];
+        let subjectsList = [...BUILTIN_SUBJECTS];
         let ordersList = [];
         let selectedGradeId = 'ALL';
         let currentRevisions = [];
@@ -669,12 +764,12 @@
         let currentBatchReviewers = [];
         let currentTimelineText = "";
         let currentLang = localStorage.getItem('booklet_lang') || 'ar';
+        let currentSlideIdx = 0;
 
         const I18N = {
             ar: {
                 app_title: "نظام إدارة البوكلت والمطبعة",
-                app_subtitle: "متابعة الطباعة، العينات، والتسليم المدرسي",
-                login_subtitle: "سجّل الدخول للمتابعة وإدارة دورة طباعة الكتب المدرسية",
+                login_subtitle: "نظام إدارة البوكلت والمطبعة — A School... To Rely On",
                 lbl_username: "اسم المستخدم",
                 lbl_password: "كلمة المرور",
                 btn_login: "تسجيل الدخول",
@@ -682,11 +777,14 @@
                 tab_delivery: "التسليم للمدرسين",
                 tab_library: "المكتبة",
                 notif_title: "المهام والإجراءات المطلوبة",
+                menu_theme: "الوضع الليلي / النهاري",
+                menu_users: "إدارة المستخدمين",
+                menu_sync: "مزامنة مع السحابة",
                 stat_total: "إجمالي المواد المفعلة",
                 stat_proofing: "في مرحلة البروفة / التعديل",
                 stat_printing: "تحت الطباعة (تم الـ OK)",
                 stat_completed: "تم الاستلام والفحص بنجاح",
-                grades_grid_title: "المراحل والصفوف الدراسية (اضغط على الصف لعرض مواده)",
+                grades_grid_title: "الصفوف الدراسية (اضغط على أي صف لإضافة أو متابعة مواده)",
                 current_view_lbl: "العرض الحالي",
                 lbl_grade: "الصف الدراسي",
                 all_grades: "جميع الصفوف الدراسية",
@@ -702,7 +800,7 @@
                 opt_received: "تم الاستلام / قيد الفحص",
                 opt_completed: "مكتملة وسليمة",
                 opt_issue: "بها مشكلة طباعة",
-                lbl_unassigned_subs: "مواد لم تُسجّل / لم تُستلم لهذا الصف:",
+                lbl_unassigned_subs: "مواد لم تُسجّل / لم تُستلم لهذا الصف (اضغط لإضافتها):",
                 btn_assign_subjects: "+ تفعيل / إدارة مواد الصف",
                 btn_new_subject: "+ مادة جديدة",
                 th_grade: "الصف",
@@ -768,8 +866,7 @@
             },
             en: {
                 app_title: "Booklet & Press Management",
-                app_subtitle: "Tracking Printing, Proofs, and School Distribution",
-                login_subtitle: "Sign in to manage booklet printing & press workflow",
+                login_subtitle: "Booklet & Press Management — A School... To Rely On",
                 lbl_username: "Username",
                 lbl_password: "Password",
                 btn_login: "Sign In",
@@ -777,11 +874,14 @@
                 tab_delivery: "Teacher Delivery",
                 tab_library: "Library",
                 notif_title: "Pending Tasks & Actions",
+                menu_theme: "Dark / Light Mode",
+                menu_users: "Manage Users",
+                menu_sync: "Sync with Cloud",
                 stat_total: "Total Active Subjects",
                 stat_proofing: "Proofing / Revision Stage",
                 stat_printing: "In Printing (OK Sent)",
                 stat_completed: "Received & Verified",
-                grades_grid_title: "Grade Levels (Click a card to inspect subjects)",
+                grades_grid_title: "Grade Levels (Click any grade card to add or manage subjects)",
                 current_view_lbl: "Current View",
                 lbl_grade: "Grade Level",
                 all_grades: "All Grade Levels",
@@ -797,7 +897,7 @@
                 opt_received: "Received / Pending Check",
                 opt_completed: "Completed & Verified",
                 opt_issue: "Printing Issue",
-                lbl_unassigned_subs: "Unassigned / Pending Subjects for this Grade:",
+                lbl_unassigned_subs: "Unassigned / Pending Subjects for this Grade (Click to add):",
                 btn_assign_subjects: "+ Assign / Manage Subjects",
                 btn_new_subject: "+ New Subject",
                 th_grade: "Grade",
@@ -865,16 +965,41 @@
 
         document.addEventListener('DOMContentLoaded', () => {
             initTheme();
+            initHeroSlideshow();
             applyLanguage(currentLang, false);
             checkSavedSession();
 
             document.addEventListener('click', (e) => {
-                const wrapper = document.getElementById('notif-wrapper');
-                if (wrapper && !wrapper.contains(e.target)) {
-                    document.getElementById('notif-dropdown').classList.add('hidden');
-                }
+                const nw = document.getElementById('notif-wrapper');
+                if (nw && !nw.contains(e.target)) document.getElementById('notif-dropdown').classList.add('hidden');
+                const mw = document.getElementById('menu-wrapper');
+                if (mw && !mw.contains(e.target)) document.getElementById('menu-dropdown').classList.add('hidden');
             });
         });
+
+        // ---------------------------------------------------------
+        // تشغيل عرض الصور المتبدلة في الهيدر كل 10 ثوانٍ
+        // ---------------------------------------------------------
+        function initHeroSlideshow() {
+            const container = document.getElementById('hero-slideshow-container');
+            if (!container) return;
+
+            container.innerHTML = BANNER_IMAGES.map((src, idx) => `
+                <div class="hero-slide ${idx === 0 ? 'active' : ''}" id="hero-slide-${idx}" style="background-image: url('${src}'), url('${FALLBACK_BANNER}');"></div>
+            `).join('');
+
+            setInterval(() => {
+                const prev = document.getElementById(`hero-slide-${currentSlideIdx}`);
+                if (prev) prev.classList.remove('active');
+                currentSlideIdx = (currentSlideIdx + 1) % BANNER_IMAGES.length;
+                const next = document.getElementById(`hero-slide-${currentSlideIdx}`);
+                if (next) next.classList.add('active');
+            }, 10000);
+        }
+
+        function toggleMenuDropdown() {
+            document.getElementById('menu-dropdown').classList.toggle('hidden');
+        }
 
         function checkSavedSession() {
             const saved = localStorage.getItem('booklet_user_session');
@@ -921,7 +1046,7 @@
             btn.disabled = false;
 
             if (usernameInput.toLowerCase() === 'admin' && passwordInput === '1234') {
-                currentUser = { id: 'default-admin', username: 'admin', full_name: 'محمود صلاح (الإدارة)', role: 'admin' };
+                currentUser = { id: 'default-admin', username: 'admin', full_name: 'Mahmoud Salah', role: 'admin' };
                 localStorage.setItem('booklet_user_session', JSON.stringify(currentUser));
                 enterApp();
                 return;
@@ -937,9 +1062,6 @@
 
             document.getElementById('current-user-name').textContent = currentUser.full_name || currentUser.username;
             const isAdmin = currentUser.role === 'admin';
-            document.getElementById('current-user-role').textContent = isAdmin
-                ? (currentLang === 'ar' ? 'سوبر أدمن' : 'Admin')
-                : (currentLang === 'ar' ? 'متابعة' : 'Staff');
 
             if (isAdmin) {
                 document.getElementById('btn-users-admin').classList.remove('hidden');
@@ -949,8 +1071,16 @@
                 document.querySelectorAll('.admin-only').forEach(el => el.classList.add('hidden'));
             }
 
-            loadAllData();
-            subscribeToRealtime();
+            // رسم الصفوف المدمجة فوراً بدون انتظار
+            renderGradesCardsGrid();
+            selectGradeCard(selectedGradeId);
+            renderOrdersTable();
+
+            // ثم المزامنة مع Supabase في الخلفية
+            syncDefaultDataToSupabase().then(() => {
+                loadAllData();
+                subscribeToRealtime();
+            });
         }
 
         function logoutUser() {
@@ -961,6 +1091,226 @@
             document.getElementById('login-password').value = '';
         }
 
+        // مزامنة الصفوف والمواد المدمجة مع Supabase تلقائياً لضمان تطابق الـ UUIDs
+        async function syncDefaultDataToSupabase() {
+            if (!supabaseClient) return;
+            try {
+                const { data: existingGrades } = await supabaseClient.from('booklet_grades').select('name');
+                const existingGradeNames = (existingGrades || []).map(g => g.name);
+                const missingGrades = BUILTIN_GRADES.filter(g => !existingGradeNames.includes(g.name))
+                    .map(({ name, sort_order, student_count }) => ({ name, sort_order, student_count }));
+                if (missingGrades.length > 0) {
+                    await supabaseClient.from('booklet_grades').insert(missingGrades);
+                }
+
+                const { data: existingSubs } = await supabaseClient.from('booklet_subjects').select('name');
+                const existingSubNames = (existingSubs || []).map(s => s.name);
+                const missingSubs = BUILTIN_SUBJECTS.filter(s => !existingSubNames.includes(s.name))
+                    .map(({ name, name_en, code, is_kg_only }) => ({ name, name_en, code, is_kg_only }));
+                if (missingSubs.length > 0) {
+                    await supabaseClient.from('booklet_subjects').insert(missingSubs);
+                }
+            } catch (e) { console.warn('Sync warning:', e); }
+        }
+
+        async function loadAllData() {
+            if (!supabaseClient) return;
+            const [gradesRes, subjectsRes, ordersRes] = await Promise.all([
+                supabaseClient.from('booklet_grades').select('*').order('sort_order', { ascending: true }),
+                supabaseClient.from('booklet_subjects').select('*').order('name', { ascending: true }),
+                supabaseClient.from('booklet_orders').select('*')
+            ]);
+
+            if (!gradesRes.error && gradesRes.data && gradesRes.data.length > 0) {
+                gradesList = gradesRes.data.map(g => {
+                    const builtin = BUILTIN_GRADES.find(b => b.name === g.name);
+                    return { ...g, stage: builtin ? builtin.stage : 'junior' };
+                });
+            }
+            if (!subjectsRes.error && subjectsRes.data && subjectsRes.data.length > 0) {
+                subjectsList = subjectsRes.data;
+            }
+            if (!ordersRes.error) {
+                ordersList = ordersRes.data || [];
+            }
+
+            populateBulkGradeSelect();
+            renderGradesCardsGrid();
+            selectGradeCard(selectedGradeId);
+            renderOrdersTable();
+            updateStats();
+            buildTaskNotifications();
+        }
+
+        function subscribeToRealtime() {
+            if (!supabaseClient) return;
+            supabaseClient
+                .channel('booklet-live-sync')
+                .on('postgres_changes', { event: '*', schema: 'public', table: 'booklet_grades' }, () => loadAllData())
+                .on('postgres_changes', { event: '*', schema: 'public', table: 'booklet_subjects' }, () => loadAllData())
+                .on('postgres_changes', { event: '*', schema: 'public', table: 'booklet_orders' }, () => loadAllData())
+                .subscribe();
+        }
+
+        // ---------------------------------------------------------
+        // بطاقات الصفوف الـ 14 ملونة وجنباً إلى جنب
+        // ---------------------------------------------------------
+        function getGradeColorTheme(stage, isSelected) {
+            const themes = {
+                early: {
+                    bg: isSelected ? 'bg-rose-600 text-white border-rose-600' : 'bg-rose-50/90 dark:bg-rose-950/35 border-rose-200 dark:border-rose-800/60 text-rose-950 dark:text-rose-100',
+                    badge: isSelected ? 'bg-white/20 text-white' : 'bg-rose-500/15 text-rose-700 dark:text-rose-300',
+                    sub: isSelected ? 'text-rose-100' : 'text-rose-700/75 dark:text-rose-300/75',
+                    dot: 'bg-rose-500'
+                },
+                junior: {
+                    bg: isSelected ? 'bg-blue-700 text-white border-blue-700' : 'bg-blue-50/90 dark:bg-blue-950/35 border-blue-200 dark:border-blue-800/60 text-blue-950 dark:text-blue-100',
+                    badge: isSelected ? 'bg-white/20 text-white' : 'bg-blue-600/15 text-blue-700 dark:text-blue-300',
+                    sub: isSelected ? 'text-blue-100' : 'text-blue-700/75 dark:text-blue-300/75',
+                    dot: 'bg-blue-600'
+                },
+                middle: {
+                    bg: isSelected ? 'bg-emerald-700 text-white border-emerald-700' : 'bg-emerald-50/90 dark:bg-emerald-950/35 border-emerald-200 dark:border-emerald-800/60 text-emerald-950 dark:text-emerald-100',
+                    badge: isSelected ? 'bg-white/20 text-white' : 'bg-emerald-600/15 text-emerald-700 dark:text-emerald-300',
+                    sub: isSelected ? 'text-emerald-100' : 'text-emerald-700/75 dark:text-emerald-300/75',
+                    dot: 'bg-emerald-600'
+                },
+                senior: {
+                    bg: isSelected ? 'bg-amber-600 text-white border-amber-600' : 'bg-amber-50/90 dark:bg-amber-950/35 border-amber-200 dark:border-amber-800/60 text-amber-950 dark:text-amber-100',
+                    badge: isSelected ? 'bg-white/20 text-white' : 'bg-amber-500/20 text-amber-800 dark:text-amber-300',
+                    sub: isSelected ? 'text-amber-100' : 'text-amber-800/75 dark:text-amber-300/75',
+                    dot: 'bg-amber-500'
+                }
+            };
+            return themes[stage] || themes.junior;
+        }
+
+        function renderGradesCardsGrid() {
+            const grid = document.getElementById('grades-cards-grid');
+            if (!grid) return;
+
+            const allSelected = selectedGradeId === 'ALL';
+            let html = `
+                <button onclick="selectGradeCard('ALL')" class="grade-card text-start rounded-xl p-3 border ${allSelected ? 'selected bg-slate-900 text-white border-slate-900 dark:bg-white dark:text-slate-900' : 'glass-panel border-slate-300/80 dark:border-slate-700 text-slate-900 dark:text-white'}">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-extrabold">${currentLang === 'ar' ? 'الكل' : 'All'}</span>
+                        <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${allSelected ? 'bg-rose-600 text-white' : 'bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300'}">${ordersList.length}</span>
+                    </div>
+                    <div class="text-[11px] opacity-75 mt-1 truncate">${t('all_grades')}</div>
+                </button>
+            `;
+
+            gradesList.forEach(g => {
+                const gradeOrders = ordersList.filter(o => o.grade_id === g.id);
+                const doneCount = gradeOrders.filter(o => o.batch_status === 'ok').length;
+                const isSelected = selectedGradeId === g.id;
+                const theme = getGradeColorTheme(g.stage || 'junior', isSelected);
+
+                html += `
+                    <button onclick="selectGradeCard('${g.id}')" class="grade-card text-start rounded-xl p-3 border ${isSelected ? 'selected' : ''} ${theme.bg}">
+                        <div class="flex items-center justify-between gap-1">
+                            <span class="text-xs font-extrabold truncate">${g.name}</span>
+                            <span class="text-[10px] font-bold px-1.5 py-0.5 rounded-full ${theme.badge}">${doneCount}/${gradeOrders.length}</span>
+                        </div>
+                        <div class="text-[11px] font-semibold mt-1 ${theme.sub}">
+                            ${g.student_count || 0} ${t('students_unit')}
+                        </div>
+                    </button>
+                `;
+            });
+
+            grid.innerHTML = html;
+        }
+
+        function selectGradeCard(gradeId) {
+            selectedGradeId = gradeId;
+            renderGradesCardsGrid();
+
+            const heading = document.getElementById('active-grade-heading');
+            const studentBox = document.getElementById('grade-students-box');
+            const missingBanner = document.getElementById('missing-subjects-banner');
+            const missingChips = document.getElementById('missing-subjects-chips');
+
+            if (gradeId === 'ALL') {
+                heading.textContent = t('all_grades');
+                studentBox.classList.add('hidden');
+                missingBanner.classList.add('hidden');
+            } else {
+                const grade = gradesList.find(g => g.id === gradeId);
+                if (grade) {
+                    heading.textContent = grade.name;
+                    document.getElementById('grade-student-count').value = grade.student_count || 0;
+                    studentBox.classList.remove('hidden');
+
+                    const activeSubIds = ordersList.filter(o => o.grade_id === gradeId).map(o => o.subject_id);
+                    const isKgOrPlay = grade.name.toLowerCase().includes('kg') || grade.name.toLowerCase().includes('play');
+
+                    const missingSubs = subjectsList.filter(s => {
+                        if (activeSubIds.includes(s.id)) return false;
+                        if (s.is_kg_only && !isKgOrPlay) return false;
+                        if (!s.is_kg_only && isKgOrPlay && ['AR', 'EN', 'SOC', 'SCI', 'FR', 'DE'].includes(s.code)) return false;
+                        return true;
+                    });
+
+                    if (missingSubs.length > 0) {
+                        missingChips.innerHTML = missingSubs.map(sub => `
+                            <button onclick="quickActivateSubject('${gradeId}', '${sub.id}')" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-bold bg-amber-500/15 hover:bg-amber-500 hover:text-white text-amber-800 dark:text-amber-300 border border-amber-500/30 transition-colors">
+                                <span>+ ${getSubjectName(sub)}</span>
+                            </button>
+                        `).join('');
+                        missingBanner.classList.remove('hidden');
+                    } else {
+                        missingBanner.classList.add('hidden');
+                    }
+                }
+            }
+            renderOrdersTable();
+        }
+
+        async function quickActivateSubject(gradeId, subjectId) {
+            if (!supabaseClient) return;
+            const grade = gradesList.find(g => g.id === gradeId);
+            if (String(gradeId).startsWith('g-') || String(subjectId).startsWith('s-')) {
+                showToast(currentLang === 'ar' ? 'جاري المزامنة مع السحابة، أعد المحاولة خلال ثانية...' : 'Syncing with cloud...');
+                await syncDefaultDataToSupabase();
+                await loadAllData();
+                return;
+            }
+            const { error } = await supabaseClient.from('booklet_orders').insert([{
+                grade_id: gradeId,
+                subject_id: subjectId,
+                ordered_quantity: grade ? (grade.student_count || 0) : 0
+            }]);
+            if (!error) {
+                showToast(currentLang === 'ar' ? 'تمت إضافة المادة للصف' : 'Subject added');
+                loadAllData();
+            } else {
+                showToast('Error: ' + error.message);
+            }
+        }
+
+        async function saveGradeStudentCount() {
+            if (!selectedGradeId || selectedGradeId === 'ALL' || !supabaseClient) return;
+            const newCount = parseInt(document.getElementById('grade-student-count').value) || 0;
+
+            const { error } = await supabaseClient
+                .from('booklet_grades')
+                .update({ student_count: newCount, updated_at: new Date().toISOString() })
+                .eq('id', selectedGradeId);
+
+            if (!error) {
+                await supabaseClient
+                    .from('booklet_orders')
+                    .update({ ordered_quantity: newCount })
+                    .eq('grade_id', selectedGradeId)
+                    .is('final_ok_date', null);
+
+                showToast(currentLang === 'ar' ? 'تم تحديث عدد طلاب الصف' : 'Updated');
+                loadAllData();
+            }
+        }
+
+        // باقي دوال الإدارة، المراجعين، الإشعارات، والتعديلات
         async function openUsersModal() {
             document.getElementById('users-modal').classList.remove('hidden');
             await loadUsersList();
@@ -1062,41 +1412,11 @@
             ['press', 'delivery', 'library'].forEach(tName => {
                 document.getElementById(`view-${tName}`).classList.add('hidden');
                 const btn = document.getElementById(`tab-btn-${tName}`);
-                btn.className = "tab-btn flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all text-slate-600 dark:text-slate-300";
+                btn.className = "tab-btn px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-300 hover:text-white";
             });
             document.getElementById(`view-${tabName}`).classList.remove('hidden');
             const activeBtn = document.getElementById(`tab-btn-${tabName}`);
-            activeBtn.className = "tab-btn flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-white dark:bg-slate-700 text-blue-700 dark:text-blue-300 shadow-sm";
-        }
-
-        async function loadAllData() {
-            if (!supabaseClient) return;
-            const [gradesRes, subjectsRes, ordersRes] = await Promise.all([
-                supabaseClient.from('booklet_grades').select('*').order('sort_order', { ascending: true }),
-                supabaseClient.from('booklet_subjects').select('*').order('name', { ascending: true }),
-                supabaseClient.from('booklet_orders').select('*')
-            ]);
-
-            if (!gradesRes.error) gradesList = gradesRes.data || [];
-            if (!subjectsRes.error) subjectsList = subjectsRes.data || [];
-            if (!ordersRes.error) ordersList = ordersRes.data || [];
-
-            populateBulkGradeSelect();
-            renderGradesCardsGrid();
-            selectGradeCard(selectedGradeId);
-            renderOrdersTable();
-            updateStats();
-            buildTaskNotifications();
-        }
-
-        function subscribeToRealtime() {
-            if (!supabaseClient) return;
-            supabaseClient
-                .channel('booklet-live-sync')
-                .on('postgres_changes', { event: '*', schema: 'public', table: 'booklet_grades' }, () => loadAllData())
-                .on('postgres_changes', { event: '*', schema: 'public', table: 'booklet_subjects' }, () => loadAllData())
-                .on('postgres_changes', { event: '*', schema: 'public', table: 'booklet_orders' }, () => loadAllData())
-                .subscribe();
+            activeBtn.className = "tab-btn px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all bg-rose-600 text-white shadow";
         }
 
         function populateBulkGradeSelect() {
@@ -1106,122 +1426,6 @@
             gradesList.forEach(g => {
                 bulkSelect.add(new Option(`${g.name} (${g.student_count} ${t('students_unit')})`, g.id));
             });
-        }
-
-        function renderGradesCardsGrid() {
-            const grid = document.getElementById('grades-cards-grid');
-            if (!grid) return;
-
-            const allActive = selectedGradeId === 'ALL';
-            let html = `
-                <button onclick="selectGradeCard('ALL')" class="grade-pill text-start glass-panel rounded-xl p-3 border ${allActive ? 'active-grade bg-blue-50/90 dark:bg-blue-950/40' : 'border-slate-200/80 dark:border-slate-800'}">
-                    <div class="flex items-center justify-between">
-                        <span class="text-xs font-extrabold text-slate-900 dark:text-white">${currentLang === 'ar' ? 'الكل' : 'All'}</span>
-                        <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300">${ordersList.length}</span>
-                    </div>
-                    <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-1 truncate">${t('all_grades')}</div>
-                </button>
-            `;
-
-            gradesList.forEach(g => {
-                const gradeOrders = ordersList.filter(o => o.grade_id === g.id);
-                const doneCount = gradeOrders.filter(o => o.batch_status === 'ok').length;
-                const isActive = selectedGradeId === g.id;
-
-                html += `
-                    <button onclick="selectGradeCard('${g.id}')" class="grade-pill text-start glass-panel rounded-xl p-3 border ${isActive ? 'active-grade bg-blue-50/90 dark:bg-blue-950/40' : 'border-slate-200/80 dark:border-slate-800'}">
-                        <div class="flex items-center justify-between gap-1">
-                            <span class="text-xs font-extrabold text-slate-900 dark:text-white truncate">${g.name}</span>
-                            <span class="text-[10px] font-bold px-1.5 py-0.5 rounded ${gradeOrders.length > 0 ? 'bg-blue-600/15 text-blue-700 dark:text-blue-300' : 'bg-slate-200/70 dark:bg-slate-800 text-slate-500'}">${doneCount}/${gradeOrders.length}</span>
-                        </div>
-                        <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">
-                            ${g.student_count || 0} ${t('students_unit')}
-                        </div>
-                    </button>
-                `;
-            });
-
-            grid.innerHTML = html;
-        }
-
-        function selectGradeCard(gradeId) {
-            selectedGradeId = gradeId;
-            renderGradesCardsGrid();
-
-            const heading = document.getElementById('active-grade-heading');
-            const studentBox = document.getElementById('grade-students-box');
-            const missingBanner = document.getElementById('missing-subjects-banner');
-            const missingChips = document.getElementById('missing-subjects-chips');
-
-            if (gradeId === 'ALL') {
-                heading.textContent = t('all_grades');
-                studentBox.classList.add('hidden');
-                missingBanner.classList.add('hidden');
-            } else {
-                const grade = gradesList.find(g => g.id === gradeId);
-                if (grade) {
-                    heading.textContent = grade.name;
-                    document.getElementById('grade-student-count').value = grade.student_count || 0;
-                    studentBox.classList.remove('hidden');
-
-                    const activeSubIds = ordersList.filter(o => o.grade_id === gradeId).map(o => o.subject_id);
-                    const isKgOrPlay = grade.name.toLowerCase().includes('kg') || grade.name.toLowerCase().includes('play');
-
-                    const missingSubs = subjectsList.filter(s => {
-                        if (activeSubIds.includes(s.id)) return false;
-                        if (s.is_kg_only && !isKgOrPlay) return false;
-                        if (!s.is_kg_only && isKgOrPlay && (s.code === 'AR' || s.code === 'EN' || s.code === 'SOC' || s.code === 'SCI' || s.code === 'FR' || s.code === 'DE')) return false;
-                        return true;
-                    });
-
-                    if (missingSubs.length > 0) {
-                        missingChips.innerHTML = missingSubs.map(sub => `
-                            <button onclick="quickActivateSubject('${gradeId}', '${sub.id}')" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-bold bg-amber-500/10 hover:bg-amber-500 hover:text-white text-amber-800 dark:text-amber-300 border border-amber-500/25 transition-colors">
-                                <span>+ ${getSubjectName(sub)}</span>
-                            </button>
-                        `).join('');
-                        missingBanner.classList.remove('hidden');
-                    } else {
-                        missingBanner.classList.add('hidden');
-                    }
-                }
-            }
-            renderOrdersTable();
-        }
-
-        async function quickActivateSubject(gradeId, subjectId) {
-            if (!supabaseClient) return;
-            const grade = gradesList.find(g => g.id === gradeId);
-            const { error } = await supabaseClient.from('booklet_orders').insert([{
-                grade_id: gradeId,
-                subject_id: subjectId,
-                ordered_quantity: grade ? (grade.student_count || 0) : 0
-            }]);
-            if (!error) {
-                showToast(currentLang === 'ar' ? 'تمت إضافة المادة للصف' : 'Subject added');
-                loadAllData();
-            }
-        }
-
-        async function saveGradeStudentCount() {
-            if (!selectedGradeId || selectedGradeId === 'ALL' || !supabaseClient) return;
-            const newCount = parseInt(document.getElementById('grade-student-count').value) || 0;
-
-            const { error } = await supabaseClient
-                .from('booklet_grades')
-                .update({ student_count: newCount, updated_at: new Date().toISOString() })
-                .eq('id', selectedGradeId);
-
-            if (!error) {
-                await supabaseClient
-                    .from('booklet_orders')
-                    .update({ ordered_quantity: newCount })
-                    .eq('grade_id', selectedGradeId)
-                    .is('final_ok_date', null);
-
-                showToast(currentLang === 'ar' ? 'تم تحديث عدد طلاب الصف' : 'Updated');
-                loadAllData();
-            }
         }
 
         function toggleNotifDropdown() { document.getElementById('notif-dropdown').classList.toggle('hidden'); }
@@ -1261,7 +1465,7 @@
 
             const listEl = document.getElementById('notif-list');
             if (tasks.length === 0) {
-                listEl.innerHTML = `<div class="p-6 text-center text-xs text-slate-400">${currentLang === 'ar' ? 'لا توجد إجراءات معلقة ✓' : 'No pending tasks ✓'}</div>`;
+                listEl.innerHTML = `<div class="p-6 text-center text-xs text-slate-400">${currentLang === 'ar' ? 'لا توجد إجراءات معلقة حالياً ✓' : 'No pending tasks ✓'}</div>`;
                 return;
             }
 
@@ -1352,37 +1556,21 @@
                 const revCount = Array.isArray(item.revisions) ? item.revisions.length : 0;
                 const qty = item.ordered_quantity || item.grade.student_count || 0;
 
-                const pRevs = Array.isArray(item.proof_reviewers) && item.proof_reviewers.length > 0
-                    ? item.proof_reviewers.join('، ')
-                    : (item.proof_reviewer_name || '');
-
-                const bRevs = Array.isArray(item.batch_reviewers) && item.batch_reviewers.length > 0
-                    ? item.batch_reviewers.join('، ')
-                    : (item.batch_reviewer_name || '');
-
+                const pRevs = Array.isArray(item.proof_reviewers) && item.proof_reviewers.length > 0 ? item.proof_reviewers.join('، ') : (item.proof_reviewer_name || '');
+                const bRevs = Array.isArray(item.batch_reviewers) && item.batch_reviewers.length > 0 ? item.batch_reviewers.join('، ') : (item.batch_reviewer_name || '');
                 const barColor = item.batch_status === 'issue' ? 'bg-rose-500' : (item.pct === 100 ? 'bg-emerald-500' : 'bg-blue-600');
 
                 let proofBadge = `<span class="text-xs text-slate-400">${currentLang === 'ar' ? 'بانتظار البروفة' : 'Awaiting Proof'}</span>`;
-                if (item.proof_status === 'approved') {
-                    proofBadge = `<span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">${currentLang === 'ar' ? 'معتمدة ✓' : 'Approved ✓'}</span>`;
-                } else if (item.proof_status === 'needs_revision') {
-                    proofBadge = `<span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold bg-amber-500/15 text-amber-700 dark:text-amber-300">${currentLang === 'ar' ? `تحتاج تعديل (${revCount})` : `Needs Revision (${revCount})`}</span>`;
-                } else if (item.proof_received_from_press_date) {
-                    proofBadge = `<span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold bg-blue-500/15 text-blue-700 dark:text-blue-300">${currentLang === 'ar' ? 'وصلت للمراجعة' : 'Arrived'}</span>`;
-                }
+                if (item.proof_status === 'approved') proofBadge = `<span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">${currentLang === 'ar' ? 'معتمدة ✓' : 'Approved ✓'}</span>`;
+                else if (item.proof_status === 'needs_revision') proofBadge = `<span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold bg-amber-500/15 text-amber-700 dark:text-amber-300">${currentLang === 'ar' ? `تحتاج تعديل (${revCount})` : `Needs Revision (${revCount})`}</span>`;
+                else if (item.proof_received_from_press_date) proofBadge = `<span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold bg-blue-500/15 text-blue-700 dark:text-blue-300">${currentLang === 'ar' ? 'وصلت للمراجعة' : 'Arrived'}</span>`;
 
-                let okBadge = item.final_ok_date 
-                    ? `<div class="text-xs font-bold text-indigo-700 dark:text-indigo-300">OK: ${item.final_ok_date}</div>`
-                    : `<span class="text-xs text-slate-400">—</span>`;
+                let okBadge = item.final_ok_date ? `<div class="text-xs font-bold text-indigo-700 dark:text-indigo-300">OK: ${item.final_ok_date}</div>` : `<span class="text-xs text-slate-400">—</span>`;
 
                 let batchBadge = `<span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-semibold bg-slate-200/70 dark:bg-slate-800 text-slate-500 dark:text-slate-400">${currentLang === 'ar' ? 'لم تُستلم بعد' : 'Not Received'}</span>`;
-                if (item.batch_status === 'ok') {
-                    batchBadge = `<span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-bold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">${currentLang === 'ar' ? 'سليمة ومفحوصة ✓' : 'Verified OK ✓'}</span>`;
-                } else if (item.batch_status === 'issue') {
-                    batchBadge = `<span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-bold bg-rose-500/15 text-rose-700 dark:text-rose-300">${currentLang === 'ar' ? 'مشكلة طباعة !' : 'Print Issue !'}</span>`;
-                } else if (item.batch_received_date) {
-                    batchBadge = `<div class="text-xs font-semibold text-teal-700 dark:text-teal-300">${item.batch_received_date}</div>`;
-                }
+                if (item.batch_status === 'ok') batchBadge = `<span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-bold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">${currentLang === 'ar' ? 'سليمة ومفحوصة ✓' : 'Verified OK ✓'}</span>`;
+                else if (item.batch_status === 'issue') batchBadge = `<span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-bold bg-rose-500/15 text-rose-700 dark:text-rose-300">${currentLang === 'ar' ? 'مشكلة طباعة !' : 'Print Issue !'}</span>`;
+                else if (item.batch_received_date) batchBadge = `<div class="text-xs font-semibold text-teal-700 dark:text-teal-300">${item.batch_received_date}</div>`;
 
                 return `
                     <tr class="hover:bg-slate-200/40 dark:hover:bg-slate-800/40 transition-colors">
@@ -1680,7 +1868,7 @@
                 const isChecked = existingSubjectIds.includes(sub.id);
                 return `
                     <label class="flex items-center gap-2 p-2.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer text-xs font-semibold">
-                        <input type="checkbox" name="bulk-sub" value="${sub.id}" ${isChecked ? 'checked' : ''} class="rounded text-blue-600 shrink-0">
+                        <input type="checkbox" name="bulk-sub" value="${sub.id}" ${isChecked ? 'checked' : ''} class="rounded text-rose-600 shrink-0">
                         <span>${getSubjectName(sub)}</span>
                     </label>
                 `;
@@ -1692,6 +1880,12 @@
         async function submitBulkAssign() {
             if (!supabaseClient) return;
             const gradeId = document.getElementById('bulk-grade-select').value;
+            if (String(gradeId).startsWith('g-')) {
+                await syncDefaultDataToSupabase();
+                await loadAllData();
+                showToast('تمت المزامنة، اضغط حفظ مرة أخرى');
+                return;
+            }
             const grade = gradesList.find(g => g.id === gradeId);
             const checkedIds = [...document.querySelectorAll('input[name="bulk-sub"]:checked')].map(cb => cb.value);
 

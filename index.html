@@ -1,0 +1,1748 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نظام إدارة البوكلت والمطبعة | Booklet Management System</title>
+    
+    <!-- Google Fonts: Cairo & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Supabase JS SDK -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Cairo', 'Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        slate: {
+                            850: '#161f32',
+                            950: '#0b1120',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            font-family: 'Cairo', 'Inter', sans-serif;
+            transition: background-color 0.25s ease, color 0.25s ease;
+        }
+
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.82);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(203, 213, 225, 0.7);
+        }
+
+        .dark .glass-panel {
+            background: rgba(22, 31, 50, 0.78);
+            border: 1px solid rgba(51, 65, 85, 0.65);
+        }
+
+        .glass-card {
+            background: rgba(248, 250, 252, 0.75);
+            border: 1px solid rgba(226, 232, 240, 0.85);
+        }
+
+        .dark .glass-card {
+            background: rgba(15, 23, 42, 0.6);
+            border: 1px solid rgba(51, 65, 85, 0.55);
+        }
+
+        /* طبقات القوائم والنوافذ Z-Index */
+        .z-header { z-index: 40; }
+        .z-dropdown { z-index: 70; }
+        .z-modal { z-index: 100; }
+        .z-toast { z-index: 120; }
+
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.45); border-radius: 9999px; }
+
+        svg.clean-icon {
+            background: transparent !important;
+            border: none !important;
+            box-shadow: none !important;
+        }
+    </style>
+</head>
+<body class="bg-slate-100 text-slate-800 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col">
+
+    <!-- Top Navigation Bar -->
+    <header class="glass-panel sticky top-0 z-header shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-wrap items-center justify-between min-h-[4rem] py-2 gap-3">
+                
+                <!-- الهوية والعنوان -->
+                <div class="flex items-center gap-3">
+                    <svg class="clean-icon w-7 h-7 text-blue-700 dark:text-blue-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25" />
+                    </svg>
+                    <div>
+                        <h1 data-i18n="app_title" class="text-base sm:text-lg font-bold tracking-tight text-slate-900 dark:text-white leading-tight">
+                            نظام إدارة البوكلت والمطبعة
+                        </h1>
+                        <p data-i18n="app_subtitle" class="text-[11px] text-slate-500 dark:text-slate-400">
+                            متابعة الطباعة، العينات، والتسليم المدرسي
+                        </p>
+                    </div>
+                </div>
+
+                <!-- التبويبات الثلاثة الرئيسية فقط -->
+                <nav class="flex items-center gap-1.5 bg-slate-200/70 dark:bg-slate-800/80 p-1 rounded-xl">
+                    <button onclick="switchMainTab('press')" id="tab-btn-press" class="tab-btn flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-white dark:bg-slate-700 text-blue-700 dark:text-blue-300 shadow-sm">
+                        <svg class="clean-icon w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M6.72 13.829c-.24.03-.48.062-.72.096m.72-.096a42.415 42.415 0 0110.56 0m-10.56 0L6.34 18m10.94-4.171c.24.03.48.062.72.096m-.72-.096L17.66 18m0 0l.229 2.523a1.125 1.125 0 01-1.12 1.227H7.231c-.662 0-1.18-.568-1.12-1.227L6.34 18m11.318 0h1.091A2.25 2.25 0 0021 15.75V9.456c0-1.081-.768-2.015-1.837-2.175a48.055 48.055 0 00-1.913-.247M6.34 18H5.25A2.25 2.25 0 013 15.75V9.456c0-1.081.768-2.015 1.837-2.175a48.041 48.041 0 011.913-.247m10.5 0a48.536 48.536 0 00-10.5 0m10.5 0V3.375c0-.621-.504-1.125-1.125-1.125h-8.25c-.621 0-1.125.504-1.125 1.125v3.659M18 10.5h.008v.008H18V10.5zm-3 0h.008v.008H15V10.5z" />
+                        </svg>
+                        <span data-i18n="tab_press">المطبعة والعينات</span>
+                    </button>
+
+                    <button onclick="switchMainTab('delivery')" id="tab-btn-delivery" class="tab-btn flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white">
+                        <svg class="clean-icon w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                        <span data-i18n="tab_delivery">التسليم للمدرسين</span>
+                    </button>
+
+                    <button onclick="switchMainTab('library')" id="tab-btn-library" class="tab-btn flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white">
+                        <svg class="clean-icon w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 21v-8.25M15.75 21v-8.25M8.25 21v-8.25M3 9l9-6 9 6m-1.5 12V10.332A48.36 48.36 0 0012 9.75c-2.551 0-5.056.2-7.5.582V21M3 21h18M12 6.75h.008v.008H12V6.75z" />
+                        </svg>
+                        <span data-i18n="tab_library">المكتبة</span>
+                    </button>
+                </nav>
+
+                <!-- أدوات التحكم: الاتصال + الإشعارات + اللغة + المظهر + الإعدادات -->
+                <div class="flex items-center gap-2">
+                    <!-- مؤشر الاتصال -->
+                    <div id="connection-badge" class="flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-amber-500/10 text-amber-700 dark:text-amber-300 border border-amber-500/20">
+                        <span id="connection-dot" class="w-2 h-2 rounded-full bg-amber-500"></span>
+                        <span id="connection-text">غير متصل</span>
+                    </div>
+
+                    <!-- أيقونة إشعارات المهام (Task Notifications) -->
+                    <div class="relative" id="notif-wrapper">
+                        <button onclick="toggleNotifDropdown()" title="إشعارات المهام والإجراءات المطلوبة" class="relative p-2 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-800 transition-colors">
+                            <svg class="clean-icon w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M14.857 17.082a23.848 23.848 0 005.454-1.31A8.967 8.967 0 0118 9.75v-.7V9A6 6 0 006 9v.75a8.967 8.967 0 01-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 01-5.714 0m5.714 0a3 3 0 11-5.714 0" />
+                            </svg>
+                            <span id="notif-badge" class="hidden absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-600 text-white text-[10px] font-bold flex items-center justify-center">0</span>
+                        </button>
+
+                        <!-- القائمة المنسدلة للإشعارات -->
+                        <div id="notif-dropdown" class="hidden absolute mt-2 w-80 sm:w-96 glass-panel bg-white dark:bg-slate-900 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-700 z-dropdown overflow-hidden ltr:right-0 rtl:left-0">
+                            <div class="px-4 py-3 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+                                <span data-i18n="notif_title" class="text-xs font-bold text-slate-800 dark:text-white">المهام والإجراءات المطلوبة</span>
+                                <span id="notif-count-label" class="text-[11px] font-semibold text-blue-600 dark:text-blue-400">0</span>
+                            </div>
+                            <div id="notif-list" class="max-h-80 overflow-y-auto divide-y divide-slate-200/70 dark:divide-slate-800">
+                                <!-- الإشعارات -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- أيقونة تبديل اللغة (عربي / English) -->
+                    <button onclick="toggleLanguage()" title="Switch Language / تغيير اللغة" class="flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-bold bg-slate-200/70 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-blue-600 hover:text-white transition-colors">
+                        <svg class="clean-icon w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 21l5.25-11.25L21 21m-9-3h7.5M3 5.621a48.474 48.474 0 016-.371m0 0c1.12 0 2.233.038 3.334.114M9 5.25V3m3.334 2.364C11.176 10.658 7.69 15.08 3 17.502m9.334-12.138c.896.061 1.785.147 2.666.257m-4.589 8.495a18.023 18.023 0 01-3.827-5.802" />
+                        </svg>
+                        <span id="lang-label">EN</span>
+                    </button>
+
+                    <!-- زر الوضع الليلي / النهاري -->
+                    <button onclick="toggleTheme()" title="Toggle Theme" class="p-2 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-800 transition-colors">
+                        <svg class="clean-icon w-5 h-5 hidden dark:block" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2.25m6.364.386l-1.591 1.591M21 12h-2.25m-.386 6.364l-1.591-1.591M12 18.75V21m-4.773-4.227l-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0z" />
+                        </svg>
+                        <svg class="clean-icon w-5 h-5 block dark:hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M21.752 15.002A9.718 9.718 0 0118 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 003 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 009.002-5.998z" />
+                        </svg>
+                    </button>
+
+                    <!-- زر إعدادات Supabase -->
+                    <button onclick="openConfigModal()" title="Supabase Settings" class="p-2 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-800 transition-colors">
+                        <svg class="clean-icon w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9.594 3.94c.09-.542.56-.94 1.11-.94h2.593c.55 0 1.02.398 1.11.94l.213 1.281c.063.374.313.686.645.87.074.04.147.083.22.127.324.196.72.257 1.075.124l1.217-.456a1.125 1.125 0 011.37.49l1.296 2.247a1.125 1.125 0 01-.26 1.431l-1.003.827c-.293.24-.438.613-.431.992a6.759 6.759 0 010 .255c-.007.378.138.75.43.99l1.005.828c.424.35.534.954.26 1.43l-1.298 2.247a1.125 1.125 0 01-1.369.491l-1.217-.456c-.355-.133-.75-.072-1.076.124a6.57 6.57 0 01-.22.128c-.331.183-.581.495-.644.869l-.213 1.28c-.09.543-.56.941-1.11.941h-2.594c-.55 0-1.02-.398-1.11-.94l-.213-1.281c-.062-.374-.312-.686-.644-.87a6.52 6.52 0 01-.22-.127c-.325-.196-.72-.257-1.076-.124l-1.217.456a1.125 1.125 0 01-1.369-.49l-1.297-2.247a1.125 1.125 0 01.26-1.431l1.004-.827c.292-.24.437-.613.43-.992a6.932 6.932 0 010-.255c.007-.378-.138-.75-.43-.99l-1.004-.828a1.125 1.125 0 01-.26-1.43l1.297-2.247a1.125 1.125 0 011.37-.491l1.216.456c.356.133.751.072 1.076-.124.072-.044.146-.087.22-.128.332-.183.582-.495.644-.869l.214-1.281z" />
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+        <!-- ========================================================= -->
+        <!-- TAB 1: المطبعة والعينات                                   -->
+        <!-- ========================================================= -->
+        <section id="view-press" class="space-y-6">
+            
+            <!-- شريط الإحصائيات السريعة -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
+                <div class="glass-panel rounded-xl p-4">
+                    <div data-i18n="stat_total" class="text-xs text-slate-500 dark:text-slate-400 font-medium">إجمالي المواد المسجلة</div>
+                    <div id="stat-total" class="text-2xl font-bold text-slate-800 dark:text-white mt-1">0</div>
+                </div>
+                <div class="glass-panel rounded-xl p-4">
+                    <div data-i18n="stat_proofing" class="text-xs text-slate-500 dark:text-slate-400 font-medium">في مرحلة البروفة / التعديل</div>
+                    <div id="stat-proofing" class="text-2xl font-bold text-amber-600 dark:text-amber-400 mt-1">0</div>
+                </div>
+                <div class="glass-panel rounded-xl p-4">
+                    <div data-i18n="stat_printing" class="text-xs text-slate-500 dark:text-slate-400 font-medium">تحت الطباعة (تم الـ OK)</div>
+                    <div id="stat-printing" class="text-2xl font-bold text-blue-600 dark:text-blue-400 mt-1">0</div>
+                </div>
+                <div class="glass-panel rounded-xl p-4">
+                    <div data-i18n="stat_completed" class="text-xs text-slate-500 dark:text-slate-400 font-medium">تم الاستلام والفحص بنجاح</div>
+                    <div id="stat-completed" class="text-2xl font-bold text-emerald-600 dark:text-emerald-400 mt-1">0</div>
+                </div>
+            </div>
+
+            <!-- شريط التحكم -->
+            <div class="glass-panel rounded-xl p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                
+                <div class="flex flex-wrap items-center gap-3">
+                    <div>
+                        <label data-i18n="lbl_grade" class="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1">الصف الدراسي</label>
+                        <select id="grade-selector" onchange="onGradeChange()" class="bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg px-3.5 py-2 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-blue-500/40 min-w-[175px]">
+                            <option value="ALL">جميع الصفوف</option>
+                        </select>
+                    </div>
+
+                    <div id="grade-students-box" class="hidden flex items-end gap-2 bg-slate-100/80 dark:bg-slate-800/60 px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700">
+                        <div>
+                            <label data-i18n="lbl_student_count" class="block text-[11px] font-semibold text-slate-500 dark:text-slate-400">عدد طلاب الصف</label>
+                            <input type="number" id="grade-student-count" min="0" class="w-24 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded px-2 py-1 text-sm font-bold text-center focus:outline-none">
+                        </div>
+                        <button onclick="saveGradeStudentCount()" data-i18n="btn_save_count" class="bg-blue-700 hover:bg-blue-800 text-white text-xs font-semibold px-3 py-1.5 rounded-lg transition-colors">
+                            حفظ العدد
+                        </button>
+                    </div>
+
+                    <div>
+                        <label data-i18n="lbl_filter_status" class="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1">تصفية حسب الحالة</label>
+                        <select id="status-filter" onchange="renderOrdersTable()" class="bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/40">
+                            <option value="ALL" data-i18n="opt_all">كل الحالات</option>
+                            <option value="pending_proof" data-i18n="opt_pending_proof">بانتظار البروفة / الإرسال</option>
+                            <option value="needs_revision" data-i18n="opt_needs_rev">تحتاج تعديل</option>
+                            <option value="printing" data-i18n="opt_printing">تم الـ OK (تحت الطباعة)</option>
+                            <option value="received_check" data-i18n="opt_received">تم الاستلام / قيد الفحص</option>
+                            <option value="completed" data-i18n="opt_completed">مكتملة وسليمة</option>
+                            <option value="issue" data-i18n="opt_issue">بها مشكلة طباعة</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2.5">
+                    <button onclick="openBulkAssignModal()" class="flex items-center gap-1.5 bg-slate-800 hover:bg-slate-900 dark:bg-slate-700 dark:hover:bg-slate-600 text-white text-xs sm:text-sm font-semibold px-3.5 py-2 rounded-lg transition-colors">
+                        <svg class="clean-icon w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+                        </svg>
+                        <span data-i18n="btn_assign_subjects">تفعيل / إدارة مواد الصف</span>
+                    </button>
+
+                    <button onclick="openNewSubjectModal()" class="flex items-center gap-1.5 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-600 text-xs sm:text-sm font-semibold px-3.5 py-2 rounded-lg transition-colors">
+                        <span data-i18n="btn_new_subject">+ مادة جديدة</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- جدول متابعة دورة البوكلت -->
+            <div class="glass-panel rounded-xl overflow-hidden shadow-sm">
+                <div class="overflow-x-auto">
+                    <table class="w-full border-collapse">
+                        <thead>
+                            <tr class="bg-slate-200/60 dark:bg-slate-800/80 text-slate-600 dark:text-slate-300 text-xs font-bold border-b border-slate-200 dark:border-slate-700">
+                                <th data-i18n="th_grade" class="py-3.5 px-4 text-start">الصف</th>
+                                <th data-i18n="th_subject" class="py-3.5 px-4 text-start">المادة</th>
+                                <th data-i18n="th_qty" class="py-3.5 px-4 text-center">العدد المطلوب</th>
+                                <th data-i18n="th_sample_path" class="py-3.5 px-4 text-start">مسار العينة</th>
+                                <th data-i18n="th_proof_review" class="py-3.5 px-4 text-start">مراجعة البروفة</th>
+                                <th data-i18n="th_ok" class="py-3.5 px-4 text-start">أمر الطباعة (OK)</th>
+                                <th data-i18n="th_batch_check" class="py-3.5 px-4 text-start">استلام الكمية والفحص</th>
+                                <th data-i18n="th_actions" class="py-3.5 px-4 text-center">الإدارة</th>
+                            </tr>
+                        </thead>
+                        <tbody id="orders-tbody" class="divide-y divide-slate-200/70 dark:divide-slate-800 text-sm">
+                            <!-- الصفوف -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <div id="empty-state" class="hidden py-12 text-center px-4">
+                    <p data-i18n="empty_msg" class="text-slate-500 dark:text-slate-400 text-sm font-medium">لا توجد مواد مفعلة لهذا الاختيار حالياً.</p>
+                    <button onclick="openBulkAssignModal()" data-i18n="empty_cta" class="mt-3 inline-flex items-center gap-1.5 text-blue-700 dark:text-blue-400 text-sm font-semibold hover:underline">
+                        + اضغط هنا لتفعيل المواد للصفوف الدراسية
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- TAB 2: التسليم للمدرسين (Placeholder)                      -->
+        <!-- ========================================================= -->
+        <section id="view-delivery" class="hidden">
+            <div class="glass-panel rounded-2xl p-12 text-center max-w-xl mx-auto mt-8">
+                <svg class="clean-icon w-12 h-12 mx-auto text-slate-400 dark:text-slate-500 mb-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" />
+                </svg>
+                <h2 data-i18n="delivery_title" class="text-lg font-bold text-slate-800 dark:text-white">قسم التسليم للمدرسين والفصول</h2>
+                <p data-i18n="delivery_desc" class="text-sm text-slate-500 dark:text-slate-400 mt-2 leading-relaxed">
+                    هذا القسم مخصص لتوزيع البوكلت المستلم على مدرسي كل فصل وحصر العجز والزيادة. سيتم بناؤه فور الانتهاء من اعتماد دورة المطبعة.
+                </p>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- TAB 3: المكتبة (Placeholder)                              -->
+        <!-- ========================================================= -->
+        <section id="view-library" class="hidden">
+            <div class="glass-panel rounded-2xl p-12 text-center max-w-xl mx-auto mt-8">
+                <svg class="clean-icon w-12 h-12 mx-auto text-slate-400 dark:text-slate-500 mb-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25" />
+                </svg>
+                <h2 data-i18n="library_title" class="text-lg font-bold text-slate-800 dark:text-white">قسم المكتبة</h2>
+                <p data-i18n="library_desc" class="text-sm text-slate-500 dark:text-slate-400 mt-2 leading-relaxed">
+                    مساحة مخصصة لإدارة عهدة المكتبة وسجلاتها. جاهزة للتخصيص حسب متطلباتك في المرحلة القادمة.
+                </p>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 1: تفاصيل وتعديل دورة البوكلت (بإضافة مراجعين متعددين)           -->
+    <!-- ===================================================================== -->
+    <div id="order-modal" class="fixed inset-0 z-modal hidden flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
+        <div class="glass-panel bg-white dark:bg-slate-900 w-full max-w-4xl max-h-[92vh] rounded-2xl shadow-2xl flex flex-col overflow-hidden">
+            
+            <div class="px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+                <div>
+                    <span id="modal-grade-badge" class="text-xs font-bold px-2.5 py-0.5 rounded bg-blue-500/10 text-blue-700 dark:text-blue-300">الصف</span>
+                    <h3 id="modal-title" class="text-lg font-bold text-slate-900 dark:text-white mt-1">تفاصيل دورة البوكلت</h3>
+                </div>
+                <button onclick="closeOrderModal()" class="text-slate-400 hover:text-slate-700 dark:hover:text-white p-1.5 rounded-lg">
+                    <svg class="clean-icon w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+
+            <div class="p-6 overflow-y-auto space-y-6 flex-1">
+                <input type="hidden" id="edit-order-id">
+
+                <!-- 1. مرحلة استلام وإرسال العينة الإلكترونية -->
+                <div class="glass-card rounded-xl p-4 space-y-3">
+                    <h4 data-i18n="sec1_title" class="text-sm font-bold text-blue-700 dark:text-blue-400">
+                        1. دورة العينة الإلكترونية (Soft Copy)
+                    </h4>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label data-i18n="lbl_file_rec" class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">تاريخ استلام العينة من المدرس/القسم</label>
+                            <input type="date" id="f-file-received" class="w-full bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-sm">
+                        </div>
+                        <div>
+                            <label data-i18n="lbl_file_sent" class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">تاريخ إرسال العينة من المكتبة للمطبعة</label>
+                            <input type="date" id="f-file-sent" class="w-full bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-sm">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2. مرحلة استلام البروفة الورقية والمراجعة (أكثر من مدرس/مراجع) -->
+                <div class="glass-card rounded-xl p-4 space-y-4">
+                    <h4 data-i18n="sec2_title" class="text-sm font-bold text-amber-700 dark:text-amber-400">
+                        2. البروفة الورقية من المطبعة والمراجعة
+                    </h4>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label data-i18n="lbl_proof_rec" class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">تاريخ استلام العينة الورقية</label>
+                            <input type="date" id="f-proof-received" class="w-full bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-sm">
+                        </div>
+                        <div>
+                            <label data-i18n="lbl_proof_status" class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">نتيجة مراجعة العينة</label>
+                            <select id="f-proof-status" onchange="toggleRevisionSection()" class="w-full bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-sm font-semibold">
+                                <option value="pending" data-i18n="opt_p_pending">قيد المراجعة / لم ترد</option>
+                                <option value="needs_revision" data-i18n="opt_p_rev">تحتاج تعديل (إرجاع للمطبعة)</option>
+                                <option value="approved" data-i18n="opt_p_ok">تمام ومعتمدة (OK)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- إضافة أكثر من مدرس/مراجع للبروفة -->
+                    <div class="pt-2 border-t border-slate-200/70 dark:border-slate-700/70 space-y-2">
+                        <div class="flex items-center justify-between">
+                            <label data-i18n="lbl_proof_reviewers" class="text-xs font-bold text-slate-700 dark:text-slate-300">المدرسون / المراجعون المتابعون للعينة</label>
+                            <button type="button" onclick="addReviewerInput('proof')" data-i18n="btn_add_reviewer" class="text-xs font-semibold bg-blue-600/10 text-blue-700 dark:text-blue-300 hover:bg-blue-600 hover:text-white px-2.5 py-1 rounded-lg transition-colors">
+                                + إضافة مدرس/مراجع
+                            </button>
+                        </div>
+                        <div id="proof-reviewers-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                            <!-- حقول المراجعين -->
+                        </div>
+                    </div>
+
+                    <!-- سجل التعديلات -->
+                    <div id="revisions-container" class="pt-3 border-t border-slate-200 dark:border-slate-700/70 space-y-3">
+                        <div class="flex items-center justify-between">
+                            <span data-i18n="lbl_rev_log" class="text-xs font-bold text-slate-700 dark:text-slate-300">سجل التعديلات على العينة (إن وجدت)</span>
+                            <button type="button" onclick="addRevisionRow()" data-i18n="btn_add_rev" class="text-xs font-semibold bg-amber-500/15 text-amber-700 dark:text-amber-300 hover:bg-amber-500/25 px-3 py-1 rounded-lg transition-colors">
+                                + إضافة دورة تعديل
+                            </button>
+                        </div>
+                        <div id="revisions-list" class="space-y-3"></div>
+                    </div>
+                </div>
+
+                <!-- 3. أمر الطباعة النهائي -->
+                <div class="glass-card rounded-xl p-4 space-y-3">
+                    <h4 data-i18n="sec3_title" class="text-sm font-bold text-indigo-700 dark:text-indigo-400">
+                        3. الرد النهائي على المطبعة وأمر الطباعة (OK)
+                    </h4>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label data-i18n="lbl_final_ok" class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">تاريخ الرد على العينة وإعطاء أمر الطباعة (OK)</label>
+                            <input type="date" id="f-final-ok" class="w-full bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-sm">
+                        </div>
+                        <div>
+                            <label data-i18n="lbl_ordered_qty" class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">الكمية المطلوبة للطباعة (عدد النسخ)</label>
+                            <input type="number" id="f-ordered-qty" min="0" class="w-full bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-sm font-bold">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 4. استلام الكمية المطبوعة وإبلاغ القسم -->
+                <div class="glass-card rounded-xl p-4 space-y-3">
+                    <h4 data-i18n="sec4_title" class="text-sm font-bold text-teal-700 dark:text-teal-400">
+                        4. استلام الكمية من المطبعة وإبلاغ القسم
+                    </h4>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label data-i18n="lbl_batch_rec" class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">تاريخ استلام الكمية المطبوعة من المطبعة</label>
+                            <input type="date" id="f-batch-received" class="w-full bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-sm">
+                        </div>
+                        <div>
+                            <label data-i18n="lbl_dept_notified" class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">تاريخ إبلاغ القسم/المدرس بالاستلام للفحص</label>
+                            <input type="date" id="f-dept-notified" class="w-full bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-sm">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 5. الفحص النهائي للكمية المطبوعة (أكثر من مدرس/مراجع) -->
+                <div class="glass-card rounded-xl p-4 space-y-4">
+                    <h4 data-i18n="sec5_title" class="text-sm font-bold text-emerald-700 dark:text-emerald-400">
+                        5. الفحص النهائي للكمية المستلمة
+                    </h4>
+                    <div>
+                        <label data-i18n="lbl_batch_status" class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">حالة الكتب المستلمة</label>
+                        <select id="f-batch-status" onchange="toggleBatchIssueBox()" class="w-full sm:w-1/2 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-sm font-semibold">
+                            <option value="pending" data-i18n="opt_b_pending">لم يتم الفحص بعد</option>
+                            <option value="ok" data-i18n="opt_b_ok">سليمة ومطابقة (لا توجد مشاكل)</option>
+                            <option value="issue" data-i18n="opt_b_issue">توجد مشكلة طباعة / عجز</option>
+                        </select>
+                    </div>
+
+                    <!-- إضافة أكثر من مدرس/مراجع للكمية المستلمة -->
+                    <div class="pt-2 border-t border-slate-200/70 dark:border-slate-700/70 space-y-2">
+                        <div class="flex items-center justify-between">
+                            <label data-i18n="lbl_batch_reviewers" class="text-xs font-bold text-slate-700 dark:text-slate-300">المدرسون / المراجعون للكمية المستلمة</label>
+                            <button type="button" onclick="addReviewerInput('batch')" data-i18n="btn_add_reviewer" class="text-xs font-semibold bg-emerald-600/10 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-600 hover:text-white px-2.5 py-1 rounded-lg transition-colors">
+                                + إضافة مدرس/مراجع
+                            </button>
+                        </div>
+                        <div id="batch-reviewers-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                            <!-- حقول المراجعين -->
+                        </div>
+                    </div>
+
+                    <div id="batch-issue-box" class="hidden grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2">
+                        <div class="sm:col-span-2">
+                            <label data-i18n="lbl_issue_details" class="block text-xs font-semibold text-rose-600 dark:text-rose-400 mb-1">تحديد المشكلة (صفحات ناقصة، ألوان، تجليد...)</label>
+                            <input type="text" id="f-batch-issue-details" class="w-full bg-white dark:bg-slate-800 border border-rose-300 dark:border-rose-700 rounded-lg px-3 py-2 text-sm">
+                        </div>
+                        <div>
+                            <label data-i18n="lbl_reprint_qty" class="block text-xs font-semibold text-rose-600 dark:text-rose-400 mb-1">كمية إعادة الطباعة المطلوبة</label>
+                            <input type="number" id="f-reprint-qty" min="0" value="0" class="w-full bg-white dark:bg-slate-800 border border-rose-300 dark:border-rose-700 rounded-lg px-3 py-2 text-sm font-bold">
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="px-6 py-4 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between bg-slate-50/70 dark:bg-slate-900/90">
+                <button onclick="deleteCurrentOrder()" data-i18n="btn_delete_order" class="text-xs font-semibold text-rose-600 hover:text-rose-700 dark:text-rose-400 px-3 py-2 rounded-lg hover:bg-rose-500/10 transition-colors">
+                    إلغاء هذه المادة من الصف
+                </button>
+                <div class="flex items-center gap-3">
+                    <button onclick="closeOrderModal()" data-i18n="btn_cancel" class="px-4 py-2 rounded-lg text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-800">
+                        إلغاء
+                    </button>
+                    <button onclick="saveOrderChanges()" data-i18n="btn_save" class="px-6 py-2 rounded-lg text-sm font-bold bg-blue-700 hover:bg-blue-800 text-white shadow-sm transition-colors">
+                        حفظ التحديثات
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 1.5: نافذة عرض خط الزمن والتفاصيل الكاملة تحت بعض (زر ؟)        -->
+    <!-- ===================================================================== -->
+    <div id="timeline-modal" class="fixed inset-0 z-modal hidden flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
+        <div class="glass-panel bg-white dark:bg-slate-900 w-full max-w-xl max-h-[90vh] rounded-2xl shadow-2xl flex flex-col overflow-hidden">
+            
+            <div class="px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+                <div>
+                    <span id="tl-grade-badge" class="text-xs font-bold px-2.5 py-0.5 rounded bg-blue-500/10 text-blue-700 dark:text-blue-300">الصف</span>
+                    <h3 id="tl-title" class="text-base sm:text-lg font-bold text-slate-900 dark:text-white mt-1">السجل الزمني الكامل</h3>
+                </div>
+                <button onclick="closeTimelineModal()" class="text-slate-400 hover:text-slate-700 dark:hover:text-white p-1.5 rounded-lg">
+                    <svg class="clean-icon w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+
+            <div id="tl-body" class="p-6 overflow-y-auto flex-1 space-y-0"></div>
+
+            <div class="px-6 py-3.5 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between bg-slate-50/70 dark:bg-slate-900/90">
+                <button onclick="copyTimelineSummary()" data-i18n="btn_copy_report" class="text-xs font-semibold text-blue-700 dark:text-blue-400 hover:underline flex items-center gap-1.5">
+                    نسخ التقرير نصياً
+                </button>
+                <div class="flex items-center gap-2">
+                    <button id="tl-edit-btn" data-i18n="btn_edit_data" class="px-4 py-1.5 rounded-lg text-xs font-bold bg-blue-600/10 text-blue-700 dark:text-blue-300 hover:bg-blue-600 hover:text-white transition-colors">
+                        تعديل البيانات
+                    </button>
+                    <button onclick="closeTimelineModal()" data-i18n="btn_close" class="px-4 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 dark:bg-slate-700 text-white">
+                        إغلاق
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 2: تفعيل أو إلغاء تفعيل مواد لصف دراسي (Bulk Assign / Unassign) -->
+    <!-- ===================================================================== -->
+    <div id="bulk-modal" class="fixed inset-0 z-modal hidden flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
+        <div class="glass-panel bg-white dark:bg-slate-900 w-full max-w-xl rounded-2xl shadow-2xl overflow-hidden">
+            <div class="px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+                <h3 data-i18n="bulk_title" class="text-base font-bold text-slate-900 dark:text-white">تفعيل / إلغاء مواد البوكلت لصف دراسي</h3>
+                <button onclick="closeBulkModal()" class="text-slate-400 hover:text-slate-700">✕</button>
+            </div>
+            <div class="p-6 space-y-4">
+                <div>
+                    <label data-i18n="lbl_grade" class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">اختر الصف الدراسي</label>
+                    <select id="bulk-grade-select" onchange="renderBulkSubjectsCheckboxes()" class="w-full bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-sm font-semibold"></select>
+                </div>
+                <div>
+                    <div class="flex items-center justify-between mb-2">
+                        <label data-i18n="bulk_hint" class="text-xs font-semibold text-slate-600 dark:text-slate-400">حدد المواد المفعلة (إزالة العلامة تلغي المادة من الصف):</label>
+                        <button type="button" onclick="selectAllBulkSubjects()" data-i18n="btn_select_all" class="text-xs text-blue-600 dark:text-blue-400 font-semibold hover:underline">تحديد الكل</button>
+                    </div>
+                    <div id="bulk-subjects-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-64 overflow-y-auto p-2 border border-slate-200 dark:border-slate-700 rounded-xl"></div>
+                </div>
+            </div>
+            <div class="px-6 py-4 border-t border-slate-200 dark:border-slate-800 flex justify-end gap-2">
+                <button onclick="closeBulkModal()" data-i18n="btn_cancel" class="px-4 py-2 text-sm font-semibold text-slate-600 dark:text-slate-300">إلغاء</button>
+                <button onclick="submitBulkAssign()" data-i18n="btn_apply_subjects" class="px-5 py-2 bg-blue-700 hover:bg-blue-800 text-white text-sm font-bold rounded-lg">حفظ تعديلات الصف</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 3: إضافة مادة جديدة للنظام                                      -->
+    <!-- ===================================================================== -->
+    <div id="subject-modal" class="fixed inset-0 z-modal hidden flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
+        <div class="glass-panel bg-white dark:bg-slate-900 w-full max-w-md rounded-2xl shadow-2xl overflow-hidden">
+            <div class="px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+                <h3 data-i18n="new_sub_title" class="text-base font-bold text-slate-900 dark:text-white">إضافة مادة دراسية جديدة</h3>
+                <button onclick="closeNewSubjectModal()" class="text-slate-400 hover:text-slate-700">✕</button>
+            </div>
+            <div class="p-6 space-y-4">
+                <div>
+                    <label data-i18n="lbl_sub_ar" class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">اسم المادة بالعربي</label>
+                    <input type="text" id="new-subject-name" placeholder="مثال: تربية دينية" class="w-full bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-sm">
+                </div>
+                <div>
+                    <label data-i18n="lbl_sub_en" class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">اسم المادة بالإنجليزي (English Name)</label>
+                    <input type="text" id="new-subject-name-en" placeholder="e.g. Religion" dir="ltr" class="w-full bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-sm text-left">
+                </div>
+                <div>
+                    <label data-i18n="lbl_sub_code" class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">كود مختصر (اختياري)</label>
+                    <input type="text" id="new-subject-code" placeholder="REL" dir="ltr" class="w-full bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-sm text-left">
+                </div>
+            </div>
+            <div class="px-6 py-4 border-t border-slate-200 dark:border-slate-800 flex justify-end gap-2">
+                <button onclick="closeNewSubjectModal()" data-i18n="btn_cancel" class="px-4 py-2 text-sm font-semibold text-slate-600 dark:text-slate-300">إلغاء</button>
+                <button onclick="saveNewSubject()" data-i18n="btn_save_sub" class="px-5 py-2 bg-blue-700 hover:bg-blue-800 text-white text-sm font-bold rounded-lg">حفظ المادة</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 4: إعدادات الربط بـ Supabase                                    -->
+    <!-- ===================================================================== -->
+    <div id="config-modal" class="fixed inset-0 z-modal hidden flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
+        <div class="glass-panel bg-white dark:bg-slate-900 w-full max-w-lg rounded-2xl shadow-2xl overflow-hidden">
+            <div class="px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+                <h3 class="text-base font-bold text-slate-900 dark:text-white">Supabase Cloud Configuration</h3>
+                <button onclick="closeConfigModal()" class="text-slate-400 hover:text-slate-700">✕</button>
+            </div>
+            <div class="p-6 space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Project URL</label>
+                    <input type="url" id="cfg-supabase-url" placeholder="https://xxxxxxxxxxxx.supabase.co" class="w-full bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-sm font-mono text-left" dir="ltr">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Anon / Public Key</label>
+                    <input type="text" id="cfg-supabase-key" placeholder="sb_publishable_..." class="w-full bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-sm font-mono text-left" dir="ltr">
+                </div>
+            </div>
+            <div class="px-6 py-4 border-t border-slate-200 dark:border-slate-800 flex justify-end gap-2">
+                <button onclick="closeConfigModal()" class="px-4 py-2 text-sm font-semibold text-slate-600 dark:text-slate-300">Close</button>
+                <button onclick="saveSupabaseConfig()" class="px-5 py-2 bg-blue-700 hover:bg-blue-800 text-white text-sm font-bold rounded-lg">Save & Connect</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-5 left-5 z-toast hidden bg-slate-900 dark:bg-slate-800 text-white px-4 py-3 rounded-xl shadow-lg text-sm font-medium border border-slate-700 transition-all"></div>
+
+    <!-- ===================================================================== -->
+    <!-- JAVASCRIPT LOGIC, I18N, NOTIFICATIONS & SUPABASE REALTIME             -->
+    <!-- ===================================================================== -->
+    <script>
+        const DEFAULT_SUPABASE_URL = ""; 
+        const DEFAULT_SUPABASE_KEY = "";
+
+        let supabaseClient = null;
+        let gradesList = [];
+        let subjectsList = [];
+        let ordersList = [];
+        let currentRevisions = [];
+        let currentProofReviewers = [];
+        let currentBatchReviewers = [];
+        let currentTimelineText = "";
+        let currentLang = localStorage.getItem('booklet_lang') || 'ar';
+
+        // قاموس الترجمة الكامل (عربي / إنجليزي)
+        const I18N = {
+            ar: {
+                app_title: "نظام إدارة البوكلت والمطبعة",
+                app_subtitle: "متابعة الطباعة، العينات، والتسليم المدرسي",
+                tab_press: "المطبعة والعينات",
+                tab_delivery: "التسليم للمدرسين",
+                tab_library: "المكتبة",
+                notif_title: "المهام والإجراءات المطلوبة",
+                stat_total: "إجمالي المواد المسجلة",
+                stat_proofing: "في مرحلة البروفة / التعديل",
+                stat_printing: "تحت الطباعة (تم الـ OK)",
+                stat_completed: "تم الاستلام والفحص بنجاح",
+                lbl_grade: "الصف الدراسي",
+                all_grades: "جميع الصفوف الدراسية",
+                students_unit: "طالب",
+                lbl_student_count: "عدد طلاب الصف",
+                btn_save_count: "حفظ العدد",
+                lbl_filter_status: "تصفية حسب الحالة",
+                opt_all: "كل الحالات",
+                opt_pending_proof: "بانتظار البروفة / الإرسال",
+                opt_needs_rev: "تحتاج تعديل",
+                opt_printing: "تم الـ OK (تحت الطباعة)",
+                opt_received: "تم الاستلام / قيد الفحص",
+                opt_completed: "مكتملة وسليمة",
+                opt_issue: "بها مشكلة طباعة",
+                btn_assign_subjects: "تفعيل / إدارة مواد الصف",
+                btn_new_subject: "+ مادة جديدة",
+                th_grade: "الصف",
+                th_subject: "المادة",
+                th_qty: "العدد المطلوب",
+                th_sample_path: "مسار العينة",
+                th_proof_review: "مراجعة البروفة",
+                th_ok: "أمر الطباعة (OK)",
+                th_batch_check: "استلام الكمية والفحص",
+                th_actions: "الإدارة",
+                empty_msg: "لا توجد مواد مفعلة لهذا الاختيار حالياً.",
+                empty_cta: "+ اضغط هنا لتفعيل المواد للصفوف الدراسية",
+                delivery_title: "قسم التسليم للمدرسين والفصول",
+                delivery_desc: "هذا القسم مخصص لتوزيع البوكلت المستلم على مدرسي كل فصل وحصر العجز والزيادة. سيتم بناؤه فور الانتهاء من اعتماد دورة المطبعة.",
+                library_title: "قسم المكتبة",
+                library_desc: "مساحة مخصصة لإدارة عهدة المكتبة وسجلاتها. جاهزة للتخصيص حسب متطلباتك في المرحلة القادمة.",
+                sec1_title: "1. دورة العينة الإلكترونية (Soft Copy)",
+                lbl_file_rec: "تاريخ استلام العينة من المدرس/القسم",
+                lbl_file_sent: "تاريخ إرسال العينة من المكتبة للمطبعة",
+                sec2_title: "2. البروفة الورقية من المطبعة والمراجعة",
+                lbl_proof_rec: "تاريخ استلام العينة الورقية",
+                lbl_proof_status: "نتيجة مراجعة العينة",
+                opt_p_pending: "قيد المراجعة / لم ترد",
+                opt_p_rev: "تحتاج تعديل (إرجاع للمطبعة)",
+                opt_p_ok: "تمام ومعتمدة (OK)",
+                lbl_proof_reviewers: "المدرسون / المراجعون المتابعون للعينة",
+                btn_add_reviewer: "+ إضافة مدرس/مراجع",
+                lbl_rev_log: "سجل التعديلات على العينة (إن وجدت)",
+                btn_add_rev: "+ إضافة دورة تعديل",
+                sec3_title: "3. الرد النهائي على المطبعة وأمر الطباعة (OK)",
+                lbl_final_ok: "تاريخ الرد على العينة وإعطاء أمر الطباعة (OK)",
+                lbl_ordered_qty: "الكمية المطلوبة للطباعة (عدد النسخ)",
+                sec4_title: "4. استلام الكمية من المطبعة وإبلاغ القسم",
+                lbl_batch_rec: "تاريخ استلام الكمية المطبوعة من المطبعة",
+                lbl_dept_notified: "تاريخ إبلاغ القسم/المدرس بالاستلام للفحص",
+                sec5_title: "5. الفحص النهائي للكمية المستلمة",
+                lbl_batch_status: "حالة الكتب المستلمة",
+                opt_b_pending: "لم يتم الفحص بعد",
+                opt_b_ok: "سليمة ومطابقة (لا توجد مشاكل)",
+                opt_b_issue: "توجد مشكلة طباعة / عجز",
+                lbl_batch_reviewers: "المدرسون / المراجعون للكمية المستلمة",
+                lbl_issue_details: "تحديد المشكلة (صفحات ناقصة، ألوان، تجليد...)",
+                lbl_reprint_qty: "كمية إعادة الطباعة المطلوبة",
+                btn_delete_order: "إلغاء هذه المادة من الصف",
+                btn_cancel: "إلغاء",
+                btn_save: "حفظ التحديثات",
+                btn_copy_report: "نسخ التقرير نصياً",
+                btn_edit_data: "تعديل البيانات",
+                btn_close: "إغلاق",
+                bulk_title: "تفعيل / إلغاء مواد البوكلت لصف دراسي",
+                bulk_hint: "حدد المواد المفعلة (إزالة العلامة تلغي المادة من الصف):",
+                btn_select_all: "تحديد الكل",
+                btn_apply_subjects: "حفظ تعديلات الصف",
+                new_sub_title: "إضافة مادة دراسية جديدة",
+                lbl_sub_ar: "اسم المادة بالعربي",
+                lbl_sub_en: "اسم المادة بالإنجليزي (English Name)",
+                lbl_sub_code: "كود مختصر (اختياري)",
+                btn_save_sub: "حفظ المادة",
+                connected: "متصل لحظياً",
+                disconnected: "غير متصل",
+                btn_update: "تحديث"
+            },
+            en: {
+                app_title: "Booklet & Press Management",
+                app_subtitle: "Tracking Printing, Proofs, and School Distribution",
+                tab_press: "Press & Proofs",
+                tab_delivery: "Teacher Delivery",
+                tab_library: "Library",
+                notif_title: "Pending Tasks & Actions",
+                stat_total: "Total Active Subjects",
+                stat_proofing: "Proofing / Revision Stage",
+                stat_printing: "In Printing (OK Sent)",
+                stat_completed: "Received & Verified",
+                lbl_grade: "Grade Level",
+                all_grades: "All Grade Levels",
+                students_unit: "Students",
+                lbl_student_count: "Grade Student Count",
+                btn_save_count: "Save Count",
+                lbl_filter_status: "Filter by Status",
+                opt_all: "All Statuses",
+                opt_pending_proof: "Awaiting Proof / Sending",
+                opt_needs_rev: "Needs Revision",
+                opt_printing: "OK Sent (In Printing)",
+                opt_received: "Received / Pending Check",
+                opt_completed: "Completed & Verified",
+                opt_issue: "Printing Issue",
+                btn_assign_subjects: "Assign / Manage Subjects",
+                btn_new_subject: "+ New Subject",
+                th_grade: "Grade",
+                th_subject: "Subject",
+                th_qty: "Required Qty",
+                th_sample_path: "Sample Timeline",
+                th_proof_review: "Proof Review",
+                th_ok: "Print Order (OK)",
+                th_batch_check: "Batch Receipt & Check",
+                th_actions: "Actions",
+                empty_msg: "No subjects assigned for this selection yet.",
+                empty_cta: "+ Click here to assign subjects to grades",
+                delivery_title: "Teachers & Classrooms Delivery",
+                delivery_desc: "This module tracks booklet distribution to classroom teachers. It will be built right after finalizing the press workflow.",
+                library_title: "Library Module",
+                library_desc: "Dedicated workspace for library inventory and records. Ready for customization in the next phase.",
+                sec1_title: "1. Soft Copy Sample Workflow",
+                lbl_file_rec: "Received from Teacher / Dept Date",
+                lbl_file_sent: "Sent from Library to Press Date",
+                sec2_title: "2. Hard Copy Proof & Review",
+                lbl_proof_rec: "Hard Copy Proof Received Date",
+                lbl_proof_status: "Proof Review Decision",
+                opt_p_pending: "Pending Review / Not Received",
+                opt_p_rev: "Needs Revision (Return to Press)",
+                opt_p_ok: "Approved (OK)",
+                lbl_proof_reviewers: "Teachers / Reviewers Following Proof",
+                btn_add_reviewer: "+ Add Teacher / Reviewer",
+                lbl_rev_log: "Proof Revision History (If Any)",
+                btn_add_rev: "+ Add Revision Cycle",
+                sec3_title: "3. Final Approval & Print Order (OK)",
+                lbl_final_ok: "Final OK Response Date",
+                lbl_ordered_qty: "Ordered Print Quantity (Copies)",
+                sec4_title: "4. Printed Batch Receipt & Dept Notification",
+                lbl_batch_rec: "Printed Batch Received from Press Date",
+                lbl_dept_notified: "Department Notified for Inspection Date",
+                sec5_title: "5. Final Batch Quality Inspection",
+                lbl_batch_status: "Received Batch Status",
+                opt_b_pending: "Not Inspected Yet",
+                opt_b_ok: "Verified & Good (No Issues)",
+                opt_b_issue: "Printing Issue / Shortage",
+                lbl_batch_reviewers: "Teachers / Reviewers Inspecting Batch",
+                lbl_issue_details: "Issue Details (Missing pages, binding, etc.)",
+                lbl_reprint_qty: "Reprint Quantity Needed",
+                btn_delete_order: "Remove Subject from Grade",
+                btn_cancel: "Cancel",
+                btn_save: "Save Changes",
+                btn_copy_report: "Copy Text Report",
+                btn_edit_data: "Edit Details",
+                btn_close: "Close",
+                bulk_title: "Assign / Unassign Subjects for Grade",
+                bulk_hint: "Check active subjects (unchecking removes subject from grade):",
+                btn_select_all: "Select All",
+                btn_apply_subjects: "Save Grade Subjects",
+                new_sub_title: "Add New Subject",
+                lbl_sub_ar: "Subject Name (Arabic)",
+                lbl_sub_en: "Subject Name (English)",
+                lbl_sub_code: "Short Code (Optional)",
+                btn_save_sub: "Save Subject",
+                connected: "Live Connected",
+                disconnected: "Disconnected",
+                btn_update: "Update"
+            }
+        };
+
+        document.addEventListener('DOMContentLoaded', () => {
+            initTheme();
+            applyLanguage(currentLang, false);
+            initSupabase();
+
+            // إغلاق قائمة الإشعارات عند النقر خارجها
+            document.addEventListener('click', (e) => {
+                const wrapper = document.getElementById('notif-wrapper');
+                if (wrapper && !wrapper.contains(e.target)) {
+                    document.getElementById('notif-dropdown').classList.add('hidden');
+                }
+            });
+        });
+
+        // ---------------------------------------------------------
+        // 1. إدارة اللغة (عربي / English)
+        // ---------------------------------------------------------
+        function toggleLanguage() {
+            currentLang = currentLang === 'ar' ? 'en' : 'ar';
+            localStorage.setItem('booklet_lang', currentLang);
+            applyLanguage(currentLang, true);
+        }
+
+        function applyLanguage(lang, shouldReRender = true) {
+            const html = document.documentElement;
+            html.lang = lang;
+            html.dir = lang === 'ar' ? 'rtl' : 'ltr';
+            document.getElementById('lang-label').textContent = lang === 'ar' ? 'EN' : 'عربي';
+
+            const dict = I18N[lang];
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if (dict[key]) el.textContent = dict[key];
+            });
+
+            if (shouldReRender) {
+                populateGradeSelectors();
+                renderOrdersTable();
+                buildTaskNotifications();
+            }
+        }
+
+        function t(key) {
+            return (I18N[currentLang] && I18N[currentLang][key]) || key;
+        }
+
+        function getSubjectName(sub) {
+            if (!sub) return '-';
+            if (currentLang === 'en') {
+                return (sub.name_en && sub.name_en.trim() !== '') ? sub.name_en : sub.name;
+            }
+            return sub.name;
+        }
+
+        // ---------------------------------------------------------
+        // 2. المظهر (Light / Dark Mode)
+        // ---------------------------------------------------------
+        function initTheme() {
+            const savedTheme = localStorage.getItem('booklet_theme') || 'light';
+            if (savedTheme === 'dark') document.documentElement.classList.add('dark');
+            else document.documentElement.classList.remove('dark');
+        }
+
+        function toggleTheme() {
+            const html = document.documentElement;
+            html.classList.toggle('dark');
+            localStorage.setItem('booklet_theme', html.classList.contains('dark') ? 'dark' : 'light');
+        }
+
+        // ---------------------------------------------------------
+        // 3. التنقل بين التبويبات الثلاثة
+        // ---------------------------------------------------------
+        function switchMainTab(tabName) {
+            ['press', 'delivery', 'library'].forEach(tName => {
+                document.getElementById(`view-${tName}`).classList.add('hidden');
+                const btn = document.getElementById(`tab-btn-${tName}`);
+                btn.className = "tab-btn flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white";
+            });
+
+            document.getElementById(`view-${tabName}`).classList.remove('hidden');
+            const activeBtn = document.getElementById(`tab-btn-${tabName}`);
+            activeBtn.className = "tab-btn flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-white dark:bg-slate-700 text-blue-700 dark:text-blue-300 shadow-sm";
+        }
+
+        // ---------------------------------------------------------
+        // 4. الاتصال بـ Supabase والتحديث اللحظي
+        // ---------------------------------------------------------
+        function initSupabase() {
+            let url = (localStorage.getItem('sb_url') || DEFAULT_SUPABASE_URL).trim();
+            url = url.replace(/\/rest\/v1\/?$/i, '').replace(/\/+$/, '');
+            const key = (localStorage.getItem('sb_key') || DEFAULT_SUPABASE_KEY).trim();
+
+            if (!url || !key) {
+                updateConnectionStatus(false);
+                openConfigModal();
+                return;
+            }
+
+            try {
+                supabaseClient = window.supabase.createClient(url, key);
+                loadAllData();
+                subscribeToRealtime();
+            } catch (err) {
+                console.error(err);
+                updateConnectionStatus(false);
+            }
+        }
+
+        function updateConnectionStatus(connected) {
+            const badge = document.getElementById('connection-badge');
+            const dot = document.getElementById('connection-dot');
+            const label = document.getElementById('connection-text');
+            label.textContent = connected ? t('connected') : t('disconnected');
+
+            if (connected) {
+                badge.className = "flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20";
+                dot.className = "w-2 h-2 rounded-full bg-emerald-500 animate-pulse";
+            } else {
+                badge.className = "flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-amber-500/10 text-amber-700 dark:text-amber-300 border border-amber-500/20";
+                dot.className = "w-2 h-2 rounded-full bg-amber-500";
+            }
+        }
+
+        async function loadAllData() {
+            if (!supabaseClient) return;
+
+            const [gradesRes, subjectsRes, ordersRes] = await Promise.all([
+                supabaseClient.from('booklet_grades').select('*').order('sort_order', { ascending: true }),
+                supabaseClient.from('booklet_subjects').select('*').order('name', { ascending: true }),
+                supabaseClient.from('booklet_orders').select('*')
+            ]);
+
+            if (gradesRes.error || subjectsRes.error || ordersRes.error) {
+                updateConnectionStatus(false);
+                showToast('Error loading data from Supabase');
+                return;
+            }
+
+            gradesList = gradesRes.data || [];
+            subjectsList = subjectsRes.data || [];
+            ordersList = ordersRes.data || [];
+
+            updateConnectionStatus(true);
+            populateGradeSelectors();
+            renderOrdersTable();
+            updateStats();
+            buildTaskNotifications();
+        }
+
+        function subscribeToRealtime() {
+            if (!supabaseClient) return;
+            supabaseClient
+                .channel('booklet-live-sync')
+                .on('postgres_changes', { event: '*', schema: 'public', table: 'booklet_grades' }, () => loadAllData())
+                .on('postgres_changes', { event: '*', schema: 'public', table: 'booklet_subjects' }, () => loadAllData())
+                .on('postgres_changes', { event: '*', schema: 'public', table: 'booklet_orders' }, () => loadAllData())
+                .subscribe();
+        }
+
+        // ---------------------------------------------------------
+        // 5. نظام إشعارات المهام (Task Notifications)
+        // ---------------------------------------------------------
+        function toggleNotifDropdown() {
+            document.getElementById('notif-dropdown').classList.toggle('hidden');
+        }
+
+        function buildTaskNotifications() {
+            const tasks = [];
+            ordersList.forEach(o => {
+                const grade = gradesList.find(g => g.id === o.grade_id);
+                const sub = subjectsList.find(s => s.id === o.subject_id);
+                const title = `${grade ? grade.name : ''} - ${getSubjectName(sub)}`;
+
+                if (o.batch_status === 'issue') {
+                    tasks.push({
+                        orderId: o.id,
+                        title,
+                        type: 'danger',
+                        msg: currentLang === 'ar' ? `مشكلة طباعة تحتاج إعادة طباعة (${o.reprint_quantity || 0} نسخة)` : `Printing issue needs reprint (${o.reprint_quantity || 0} copies)`
+                    });
+                } else if (o.batch_received_date && !o.department_notified_date) {
+                    tasks.push({
+                        orderId: o.id,
+                        title,
+                        type: 'info',
+                        msg: currentLang === 'ar' ? 'الكمية وصلت من المطبعة وتنتظر إبلاغ القسم' : 'Batch received, awaiting department notification'
+                    });
+                } else if (o.batch_received_date && o.batch_status === 'pending') {
+                    tasks.push({
+                        orderId: o.id,
+                        title,
+                        type: 'info',
+                        msg: currentLang === 'ar' ? 'الكمية وصلت وتنتظر الفحص النهائي' : 'Batch received, awaiting final inspection'
+                    });
+                } else if (o.proof_status === 'needs_revision') {
+                    tasks.push({
+                        orderId: o.id,
+                        title,
+                        type: 'warning',
+                        msg: currentLang === 'ar' ? 'العينة تحتاج تعديل ومتابعة مع المطبعة' : 'Proof needs revision & press follow-up'
+                    });
+                } else if (o.proof_received_from_press_date && o.proof_status === 'pending') {
+                    tasks.push({
+                        orderId: o.id,
+                        title,
+                        type: 'warning',
+                        msg: currentLang === 'ar' ? 'البروفة الورقية وصلت وتنتظر المراجعة والـ OK' : 'Hard copy proof arrived, awaiting review'
+                    });
+                } else if (o.proof_status === 'approved' && !o.final_ok_date) {
+                    tasks.push({
+                        orderId: o.id,
+                        title,
+                        type: 'info',
+                        msg: currentLang === 'ar' ? 'العينة معتمدة وتنتظر إرسال أمر الطباعة النهائي (OK)' : 'Proof approved, awaiting final print OK date'
+                    });
+                } else if (o.file_received_from_teacher_date && !o.file_sent_to_press_date) {
+                    tasks.push({
+                        orderId: o.id,
+                        title,
+                        type: 'warning',
+                        msg: currentLang === 'ar' ? 'تم استلام الملف من المدرس ولم يُرسل للمطبعة بعد' : 'Soft copy received, not sent to press yet'
+                    });
+                }
+            });
+
+            const badge = document.getElementById('notif-badge');
+            const countLabel = document.getElementById('notif-count-label');
+            const listEl = document.getElementById('notif-list');
+
+            countLabel.textContent = tasks.length;
+            if (tasks.length > 0) {
+                badge.textContent = tasks.length;
+                badge.classList.remove('hidden');
+            } else {
+                badge.classList.add('hidden');
+            }
+
+            if (tasks.length === 0) {
+                listEl.innerHTML = `<div class="p-6 text-center text-xs text-slate-400">${currentLang === 'ar' ? 'لا توجد إجراءات معلقة حالياً ✓' : 'No pending tasks right now ✓'}</div>`;
+                return;
+            }
+
+            listEl.innerHTML = tasks.map(tk => {
+                const dotClass = tk.type === 'danger' ? 'bg-rose-500' : (tk.type === 'warning' ? 'bg-amber-500' : 'bg-blue-500');
+                return `
+                    <button onclick="openOrderFromNotif('${tk.orderId}')" class="w-full text-start p-3 hover:bg-slate-100 dark:hover:bg-slate-800/70 transition-colors flex items-start gap-2.5">
+                        <span class="w-2 h-2 rounded-full ${dotClass} mt-1.5 shrink-0"></span>
+                        <div class="flex-1">
+                            <div class="text-xs font-bold text-slate-800 dark:text-slate-100">${tk.title}</div>
+                            <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">${tk.msg}</div>
+                        </div>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function openOrderFromNotif(orderId) {
+            document.getElementById('notif-dropdown').classList.add('hidden');
+            openOrderModal(orderId);
+        }
+
+        // ---------------------------------------------------------
+        // 6. إدارة الصفوف وأعداد الطلاب
+        // ---------------------------------------------------------
+        function populateGradeSelectors() {
+            const mainSelect = document.getElementById('grade-selector');
+            const bulkSelect = document.getElementById('bulk-grade-select');
+            const currentVal = mainSelect.value;
+
+            mainSelect.innerHTML = `<option value="ALL">${t('all_grades')}</option>`;
+            bulkSelect.innerHTML = '';
+
+            gradesList.forEach(g => {
+                const label = `${g.name} (${g.student_count} ${t('students_unit')})`;
+                mainSelect.add(new Option(label, g.id));
+                bulkSelect.add(new Option(label, g.id));
+            });
+
+            if (currentVal && [...mainSelect.options].some(o => o.value === currentVal)) {
+                mainSelect.value = currentVal;
+            }
+            onGradeChange(false);
+        }
+
+        function onGradeChange(shouldRender = true) {
+            const gradeId = document.getElementById('grade-selector').value;
+            const studentBox = document.getElementById('grade-students-box');
+
+            if (gradeId === 'ALL') {
+                studentBox.classList.add('hidden');
+            } else {
+                const grade = gradesList.find(g => g.id === gradeId);
+                if (grade) {
+                    document.getElementById('grade-student-count').value = grade.student_count || 0;
+                    studentBox.classList.remove('hidden');
+                }
+            }
+            if (shouldRender) renderOrdersTable();
+        }
+
+        async function saveGradeStudentCount() {
+            const gradeId = document.getElementById('grade-selector').value;
+            const newCount = parseInt(document.getElementById('grade-student-count').value) || 0;
+            if (!gradeId || gradeId === 'ALL' || !supabaseClient) return;
+
+            const { error } = await supabaseClient
+                .from('booklet_grades')
+                .update({ student_count: newCount, updated_at: new Date().toISOString() })
+                .eq('id', gradeId);
+
+            if (!error) {
+                await supabaseClient
+                    .from('booklet_orders')
+                    .update({ ordered_quantity: newCount })
+                    .eq('grade_id', gradeId)
+                    .is('final_ok_date', null);
+
+                showToast(currentLang === 'ar' ? 'تم تحديث عدد طلاب الصف' : 'Grade student count updated');
+                loadAllData();
+            }
+        }
+
+        // ---------------------------------------------------------
+        // 7. عرض الجدول الرئيسي والإحصائيات
+        // ---------------------------------------------------------
+        function getOrderComputedStage(o) {
+            if (o.batch_status === 'issue') return 'issue';
+            if (o.batch_status === 'ok') return 'completed';
+            if (o.batch_received_date) return 'received_check';
+            if (o.final_ok_date) return 'printing';
+            if (o.proof_status === 'needs_revision') return 'needs_revision';
+            return 'pending_proof';
+        }
+
+        function updateStats() {
+            document.getElementById('stat-total').textContent = ordersList.length;
+            let proofing = 0, printing = 0, completed = 0;
+
+            ordersList.forEach(o => {
+                const st = getOrderComputedStage(o);
+                if (st === 'pending_proof' || st === 'needs_revision') proofing++;
+                else if (st === 'printing' || st === 'received_check') printing++;
+                else if (st === 'completed') completed++;
+            });
+
+            document.getElementById('stat-proofing').textContent = proofing;
+            document.getElementById('stat-printing').textContent = printing;
+            document.getElementById('stat-completed').textContent = completed;
+        }
+
+        function renderOrdersTable() {
+            const tbody = document.getElementById('orders-tbody');
+            const emptyState = document.getElementById('empty-state');
+            const selectedGrade = document.getElementById('grade-selector').value;
+            const selectedStatus = document.getElementById('status-filter').value;
+
+            let enriched = ordersList.map(o => {
+                const grade = gradesList.find(g => g.id === o.grade_id) || { name: '-', sort_order: 999, student_count: 0 };
+                const subject = subjectsList.find(s => s.id === o.subject_id) || { name: '-', name_en: '' };
+                return { ...o, grade, subject, stage: getOrderComputedStage(o) };
+            });
+
+            enriched.sort((a, b) => (a.grade.sort_order - b.grade.sort_order) || getSubjectName(a.subject).localeCompare(getSubjectName(b.subject)));
+
+            if (selectedGrade !== 'ALL') enriched = enriched.filter(item => item.grade_id === selectedGrade);
+            if (selectedStatus !== 'ALL') enriched = enriched.filter(item => item.stage === selectedStatus);
+
+            if (enriched.length === 0) {
+                tbody.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+            tbody.innerHTML = enriched.map(item => {
+                const revCount = Array.isArray(item.revisions) ? item.revisions.length : 0;
+                const qty = item.ordered_quantity || item.grade.student_count || 0;
+
+                const pRevs = Array.isArray(item.proof_reviewers) && item.proof_reviewers.length > 0
+                    ? item.proof_reviewers.join('، ')
+                    : (item.proof_reviewer_name || '');
+
+                const bRevs = Array.isArray(item.batch_reviewers) && item.batch_reviewers.length > 0
+                    ? item.batch_reviewers.join('، ')
+                    : (item.batch_reviewer_name || '');
+
+                let proofBadge = `<span class="text-xs text-slate-400">${currentLang === 'ar' ? 'بانتظار البروفة' : 'Awaiting Proof'}</span>`;
+                if (item.proof_status === 'approved') {
+                    proofBadge = `<span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">${currentLang === 'ar' ? 'معتمدة ✓' : 'Approved ✓'}</span>`;
+                } else if (item.proof_status === 'needs_revision') {
+                    proofBadge = `<span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold bg-amber-500/15 text-amber-700 dark:text-amber-300">${currentLang === 'ar' ? `تحتاج تعديل (${revCount})` : `Needs Revision (${revCount})`}</span>`;
+                } else if (item.proof_received_from_press_date) {
+                    proofBadge = `<span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold bg-blue-500/15 text-blue-700 dark:text-blue-300">${currentLang === 'ar' ? 'وصلت للمراجعة' : 'Arrived for Review'}</span>`;
+                }
+
+                let okBadge = item.final_ok_date 
+                    ? `<div class="text-xs font-bold text-indigo-700 dark:text-indigo-300">OK: ${item.final_ok_date}</div>`
+                    : `<span class="text-xs text-slate-400">—</span>`;
+
+                let batchBadge = `<span class="text-xs text-slate-400">${currentLang === 'ar' ? 'لم تُستلم' : 'Not Received'}</span>`;
+                if (item.batch_status === 'ok') {
+                    batchBadge = `<span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-bold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">${currentLang === 'ar' ? 'سليمة ومفحوصة ✓' : 'Verified OK ✓'}</span>`;
+                } else if (item.batch_status === 'issue') {
+                    batchBadge = `<span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-bold bg-rose-500/15 text-rose-700 dark:text-rose-300">${currentLang === 'ar' ? 'مشكلة طباعة !' : 'Print Issue !'}</span>`;
+                } else if (item.batch_received_date) {
+                    batchBadge = `<div class="text-xs font-semibold text-teal-700 dark:text-teal-300">${item.batch_received_date}</div>`;
+                }
+
+                return `
+                    <tr class="hover:bg-slate-200/40 dark:hover:bg-slate-800/40 transition-colors">
+                        <td class="py-3 px-4 font-bold text-slate-700 dark:text-slate-200 whitespace-nowrap">${item.grade.name}</td>
+                        <td class="py-3 px-4 font-bold text-slate-900 dark:text-white whitespace-nowrap">${getSubjectName(item.subject)}</td>
+                        <td class="py-3 px-4 text-center font-bold text-blue-700 dark:text-blue-400">${qty}</td>
+                        <td class="py-3 px-4 text-xs space-y-0.5 whitespace-nowrap">
+                            <div><span class="text-slate-400">${currentLang === 'ar' ? 'من المدرس:' : 'From Teacher:'}</span> ${item.file_received_from_teacher_date || '—'}</div>
+                            <div><span class="text-slate-400">${currentLang === 'ar' ? 'للمطبعة:' : 'To Press:'}</span> ${item.file_sent_to_press_date || '—'}</div>
+                        </td>
+                        <td class="py-3 px-4 whitespace-nowrap">
+                            ${proofBadge}
+                            ${pRevs ? `<div class="text-[11px] text-slate-500 mt-0.5 max-w-[180px] truncate" title="${pRevs}">${pRevs}</div>` : ''}
+                        </td>
+                        <td class="py-3 px-4 whitespace-nowrap">${okBadge}</td>
+                        <td class="py-3 px-4 whitespace-nowrap">
+                            ${batchBadge}
+                            ${bRevs ? `<div class="text-[11px] text-slate-500 mt-0.5 max-w-[180px] truncate" title="${bRevs}">${bRevs}</div>` : ''}
+                        </td>
+                        <td class="py-3 px-4 text-center whitespace-nowrap">
+                            <div class="inline-flex items-center gap-1.5">
+                                <button onclick="openTimelineModal('${item.id}')" title="Details / التفاصيل الكاملة" class="w-8 h-8 rounded-lg inline-flex items-center justify-center text-sm font-bold bg-slate-200/80 dark:bg-slate-800 hover:bg-amber-500 hover:text-white text-slate-700 dark:text-slate-200 transition-all">
+                                    ?
+                                </button>
+                                <button onclick="openOrderModal('${item.id}')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-blue-600/10 hover:bg-blue-600 text-blue-700 dark:text-blue-300 hover:text-white transition-all">
+                                    ${t('btn_update')}
+                                </button>
+                                <button onclick="quickRemoveOrder('${item.id}')" title="${t('btn_delete_order')}" class="w-7 h-7 rounded-lg inline-flex items-center justify-center text-xs font-bold text-rose-500 hover:bg-rose-500 hover:text-white transition-colors">
+                                    ✕
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        async function quickRemoveOrder(orderId) {
+            if (!supabaseClient) return;
+            const msg = currentLang === 'ar' ? 'هل تريد إلغاء تفعيل هذه المادة من هذا الصف؟' : 'Remove this subject from this grade?';
+            if (!confirm(msg)) return;
+
+            const { error } = await supabaseClient.from('booklet_orders').delete().eq('id', orderId);
+            if (!error) {
+                showToast(currentLang === 'ar' ? 'تم إلغاء المادة من الصف' : 'Subject removed from grade');
+                loadAllData();
+            }
+        }
+
+        // ---------------------------------------------------------
+        // 8. نافذة السجل الزمني الكامل (زر ?)
+        // ---------------------------------------------------------
+        function openTimelineModal(orderId) {
+            const order = ordersList.find(o => o.id === orderId);
+            if (!order) return;
+
+            const grade = gradesList.find(g => g.id === order.grade_id);
+            const subject = subjectsList.find(s => s.id === order.subject_id);
+            const subjText = getSubjectName(subject);
+
+            const pRevs = Array.isArray(order.proof_reviewers) && order.proof_reviewers.length > 0
+                ? order.proof_reviewers.join('، ')
+                : (order.proof_reviewer_name || '—');
+
+            const bRevs = Array.isArray(order.batch_reviewers) && order.batch_reviewers.length > 0
+                ? order.batch_reviewers.join('، ')
+                : (order.batch_reviewer_name || '—');
+
+            document.getElementById('tl-grade-badge').textContent = grade ? grade.name : '';
+            document.getElementById('tl-title').textContent = `${subjText}`;
+            document.getElementById('tl-edit-btn').onclick = () => {
+                closeTimelineModal();
+                openOrderModal(orderId);
+            };
+
+            const isAr = currentLang === 'ar';
+            const steps = [
+                {
+                    title: isAr ? '1. استلام العينة من المدرس / القسم' : '1. Soft Copy Received from Teacher',
+                    date: order.file_received_from_teacher_date || (isAr ? 'لم يتم الاستلام' : 'Pending'),
+                    done: !!order.file_received_from_teacher_date,
+                    detail: null
+                },
+                {
+                    title: isAr ? '2. إرسال العينة من المكتبة إلى المطبعة' : '2. Sent from Library to Press',
+                    date: order.file_sent_to_press_date || (isAr ? 'لم تُرسل بعد' : 'Pending'),
+                    done: !!order.file_sent_to_press_date,
+                    detail: null
+                },
+                {
+                    title: isAr ? '3. استلام البروفة الورقية ومراجعتها' : '3. Hard Copy Proof & Reviewers',
+                    date: order.proof_received_from_press_date || (isAr ? 'لم ترد البروفة' : 'Pending'),
+                    done: !!order.proof_received_from_press_date,
+                    detail: (isAr ? `المراجعون: ${pRevs}` : `Reviewers: ${pRevs}`)
+                }
+            ];
+
+            const revs = Array.isArray(order.revisions) ? order.revisions : [];
+            revs.forEach((r, idx) => {
+                steps.push({
+                    title: isAr ? `↳ دورة تعديل رقم #${idx + 1}` : `↳ Revision Cycle #${idx + 1}`,
+                    date: r.new_proof_received_date || r.sent_to_press_date || '—',
+                    done: !!r.new_proof_received_date,
+                    isRevision: true,
+                    detail: `${r.note || '—'} | ${isAr ? 'للمكتبة' : 'To Library'}: ${r.sent_to_library_date || '—'} | ${isAr ? 'للمطبعة' : 'To Press'}: ${r.sent_to_press_date || '—'}`
+                });
+            });
+
+            const qty = order.ordered_quantity || (grade ? grade.student_count : 0);
+            steps.push(
+                {
+                    title: isAr ? '4. أمر الطباعة النهائي (OK) والكمية' : '4. Final Print Order (OK) & Qty',
+                    date: order.final_ok_date || (isAr ? 'لم يصدر بعد' : 'Pending'),
+                    done: !!order.final_ok_date,
+                    detail: isAr ? `الكمية المطلوبة: ${qty} نسخة` : `Ordered Quantity: ${qty} copies`
+                },
+                {
+                    title: isAr ? '5. استلام الكمية المطبوعة من المطبعة' : '5. Printed Batch Received',
+                    date: order.batch_received_date || (isAr ? 'لم تُستلم بعد' : 'Pending'),
+                    done: !!order.batch_received_date,
+                    detail: null
+                },
+                {
+                    title: isAr ? '6. إبلاغ القسم بالاستلام للفحص' : '6. Department Notified',
+                    date: order.department_notified_date || (isAr ? 'لم يتم الإبلاغ' : 'Pending'),
+                    done: !!order.department_notified_date,
+                    detail: null
+                },
+                {
+                    title: isAr ? '7. الفحص النهائي للكمية المستلمة' : '7. Final Batch Inspection',
+                    date: order.batch_status !== 'pending' ? (isAr ? 'تم الفحص' : 'Inspected') : (isAr ? 'بانتظار الفحص' : 'Pending'),
+                    done: order.batch_status === 'ok',
+                    isIssue: order.batch_status === 'issue',
+                    detail: (isAr ? `المراجعون: ${bRevs}` : `Inspectors: ${bRevs}`) + (order.batch_status === 'issue' ? ` | ${order.batch_issue_details || ''} (${order.reprint_quantity || 0})` : '')
+                }
+            );
+
+            const summaryLines = [`${grade ? grade.name : ''} - ${subjText}`];
+            const container = document.getElementById('tl-body');
+            container.innerHTML = steps.map((st, idx) => {
+                summaryLines.push(`- ${st.title}: ${st.date}${st.detail ? ' (' + st.detail + ')' : ''}`);
+                let dotColor = 'bg-slate-300 dark:bg-slate-600';
+                if (st.isIssue) dotColor = 'bg-rose-500';
+                else if (st.isRevision) dotColor = 'bg-amber-500';
+                else if (st.done) dotColor = 'bg-emerald-500';
+
+                const isLast = idx === steps.length - 1;
+                return `
+                    <div class="relative flex gap-3.5 pb-4 ${isLast ? 'pb-1' : ''}">
+                        ${!isLast ? `<div class="absolute top-5 ltr:left-[7px] rtl:right-[7px] bottom-0 w-0.5 bg-slate-200 dark:bg-slate-700"></div>` : ''}
+                        <div class="w-4 h-4 rounded-full ${dotColor} shrink-0 mt-1 ring-4 ring-white dark:ring-slate-900"></div>
+                        <div class="flex-1 bg-slate-50/90 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/60 rounded-xl p-3">
+                            <div class="flex flex-wrap items-center justify-between gap-1">
+                                <span class="text-xs font-bold text-slate-800 dark:text-slate-100">${st.title}</span>
+                                <span class="text-xs font-semibold ${st.isIssue ? 'text-rose-600' : (st.done ? 'text-blue-700 dark:text-blue-400' : 'text-slate-400')}">${st.date}</span>
+                            </div>
+                            ${st.detail ? `<p class="text-[11px] text-slate-600 dark:text-slate-300 mt-1 leading-relaxed">${st.detail}</p>` : ''}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            currentTimelineText = summaryLines.join('\n');
+            document.getElementById('timeline-modal').classList.remove('hidden');
+        }
+
+        function closeTimelineModal() {
+            document.getElementById('timeline-modal').classList.add('hidden');
+        }
+
+        function copyTimelineSummary() {
+            if (!currentTimelineText) return;
+            navigator.clipboard.writeText(currentTimelineText).then(() => {
+                showToast(currentLang === 'ar' ? 'تم نسخ التقرير' : 'Report copied');
+            });
+        }
+
+        // ---------------------------------------------------------
+        // 9. نافذة التحديث + إدارة المراجعين المتعددين + التعديلات
+        // ---------------------------------------------------------
+        function openOrderModal(orderId) {
+            const order = ordersList.find(o => o.id === orderId);
+            if (!order) return;
+
+            const grade = gradesList.find(g => g.id === order.grade_id);
+            const subject = subjectsList.find(s => s.id === order.subject_id);
+
+            document.getElementById('edit-order-id').value = order.id;
+            document.getElementById('modal-grade-badge').textContent = grade ? grade.name : '';
+            document.getElementById('modal-title').textContent = getSubjectName(subject);
+
+            document.getElementById('f-file-received').value = order.file_received_from_teacher_date || '';
+            document.getElementById('f-file-sent').value = order.file_sent_to_press_date || '';
+            document.getElementById('f-proof-received').value = order.proof_received_from_press_date || '';
+            document.getElementById('f-proof-status').value = order.proof_status || 'pending';
+
+            // تحميل قائمة مراجعي البروفة
+            if (Array.isArray(order.proof_reviewers) && order.proof_reviewers.length > 0) {
+                currentProofReviewers = [...order.proof_reviewers];
+            } else if (order.proof_reviewer_name) {
+                currentProofReviewers = [order.proof_reviewer_name];
+            } else {
+                currentProofReviewers = [''];
+            }
+            renderReviewerInputs('proof');
+
+            // تحميل سجل التعديلات
+            currentRevisions = Array.isArray(order.revisions) ? JSON.parse(JSON.stringify(order.revisions)) : [];
+            renderRevisionsList();
+
+            document.getElementById('f-final-ok').value = order.final_ok_date || '';
+            document.getElementById('f-ordered-qty').value = order.ordered_quantity || (grade ? grade.student_count : 0);
+
+            document.getElementById('f-batch-received').value = order.batch_received_date || '';
+            document.getElementById('f-dept-notified').value = order.department_notified_date || '';
+            document.getElementById('f-batch-status').value = order.batch_status || 'pending';
+            document.getElementById('f-batch-issue-details').value = order.batch_issue_details || '';
+            document.getElementById('f-reprint-qty').value = order.reprint_quantity || 0;
+
+            // تحميل قائمة مراجعي الكمية المستلمة
+            if (Array.isArray(order.batch_reviewers) && order.batch_reviewers.length > 0) {
+                currentBatchReviewers = [...order.batch_reviewers];
+            } else if (order.batch_reviewer_name) {
+                currentBatchReviewers = [order.batch_reviewer_name];
+            } else {
+                currentBatchReviewers = [''];
+            }
+            renderReviewerInputs('batch');
+
+            toggleBatchIssueBox();
+            document.getElementById('order-modal').classList.remove('hidden');
+        }
+
+        function closeOrderModal() {
+            document.getElementById('order-modal').classList.add('hidden');
+        }
+
+        function addReviewerInput(type) {
+            if (type === 'proof') {
+                currentProofReviewers.push('');
+                renderReviewerInputs('proof');
+            } else {
+                currentBatchReviewers.push('');
+                renderReviewerInputs('batch');
+            }
+        }
+
+        function removeReviewerInput(type, idx) {
+            if (type === 'proof') {
+                currentProofReviewers.splice(idx, 1);
+                if (currentProofReviewers.length === 0) currentProofReviewers = [''];
+                renderReviewerInputs('proof');
+            } else {
+                currentBatchReviewers.splice(idx, 1);
+                if (currentBatchReviewers.length === 0) currentBatchReviewers = [''];
+                renderReviewerInputs('batch');
+            }
+        }
+
+        function updateReviewerVal(type, idx, val) {
+            if (type === 'proof') currentProofReviewers[idx] = val;
+            else currentBatchReviewers[idx] = val;
+        }
+
+        function renderReviewerInputs(type) {
+            const list = type === 'proof' ? currentProofReviewers : currentBatchReviewers;
+            const container = document.getElementById(`${type}-reviewers-list`);
+            const placeholder = currentLang === 'ar' ? 'اسم المدرس / المراجع...' : 'Teacher / Reviewer name...';
+
+            container.innerHTML = list.map((name, idx) => `
+                <div class="flex items-center gap-1.5">
+                    <input type="text" value="${name || ''}" oninput="updateReviewerVal('${type}', ${idx}, this.value)" placeholder="${placeholder}" class="flex-1 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-1.5 text-xs">
+                    ${list.length > 1 ? `<button type="button" onclick="removeReviewerInput('${type}', ${idx})" class="text-rose-500 hover:bg-rose-500/10 px-2 py-1 rounded text-xs font-bold">✕</button>` : ''}
+                </div>
+            `).join('');
+        }
+
+        function toggleRevisionSection() {
+            const st = document.getElementById('f-proof-status').value;
+            if (st === 'needs_revision' && currentRevisions.length === 0) addRevisionRow();
+        }
+
+        function addRevisionRow() {
+            currentRevisions.push({ note: '', sent_to_library_date: '', sent_to_press_date: '', new_proof_received_date: '' });
+            renderRevisionsList();
+        }
+
+        function removeRevisionRow(idx) {
+            currentRevisions.splice(idx, 1);
+            renderRevisionsList();
+        }
+
+        function updateRevisionField(idx, field, value) {
+            if (currentRevisions[idx]) currentRevisions[idx][field] = value;
+        }
+
+        function renderRevisionsList() {
+            const container = document.getElementById('revisions-list');
+            if (currentRevisions.length === 0) {
+                container.innerHTML = `<p class="text-xs text-slate-400">${currentLang === 'ar' ? 'لا توجد تعديلات مسجلة.' : 'No revisions recorded.'}</p>`;
+                return;
+            }
+
+            container.innerHTML = currentRevisions.map((rev, idx) => `
+                <div class="p-3 rounded-lg bg-white/80 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold text-amber-700 dark:text-amber-400">#${idx + 1}</span>
+                        <button type="button" onclick="removeRevisionRow(${idx})" class="text-xs text-rose-500 hover:underline">${currentLang === 'ar' ? 'حذف' : 'Remove'}</button>
+                    </div>
+                    <input type="text" value="${rev.note || ''}" onchange="updateRevisionField(${idx}, 'note', this.value)" placeholder="${currentLang === 'ar' ? 'تفاصيل التعديل المطلوب...' : 'Revision notes...'}" class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded px-2.5 py-1.5 text-xs">
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                        <div>
+                            <label class="block text-[10px] text-slate-500 mb-0.5">${currentLang === 'ar' ? 'للمكتبة' : 'To Library'}</label>
+                            <input type="date" value="${rev.sent_to_library_date || ''}" onchange="updateRevisionField(${idx}, 'sent_to_library_date', this.value)" class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded px-2 py-1 text-xs">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] text-slate-500 mb-0.5">${currentLang === 'ar' ? 'للمطبعة' : 'To Press'}</label>
+                            <input type="date" value="${rev.sent_to_press_date || ''}" onchange="updateRevisionField(${idx}, 'sent_to_press_date', this.value)" class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded px-2 py-1 text-xs">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] text-slate-500 mb-0.5">${currentLang === 'ar' ? 'استلام المعدلة' : 'New Proof Rec.'}</label>
+                            <input type="date" value="${rev.new_proof_received_date || ''}" onchange="updateRevisionField(${idx}, 'new_proof_received_date', this.value)" class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded px-2 py-1 text-xs">
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function toggleBatchIssueBox() {
+            const st = document.getElementById('f-batch-status').value;
+            const box = document.getElementById('batch-issue-box');
+            if (st === 'issue') box.classList.remove('hidden');
+            else box.classList.add('hidden');
+        }
+
+        async function saveOrderChanges() {
+            const orderId = document.getElementById('edit-order-id').value;
+            if (!orderId || !supabaseClient) return;
+
+            const cleanProofRevs = currentProofReviewers.map(s => s.trim()).filter(Boolean);
+            const cleanBatchRevs = currentBatchReviewers.map(s => s.trim()).filter(Boolean);
+
+            const payload = {
+                file_received_from_teacher_date: document.getElementById('f-file-received').value || null,
+                file_sent_to_press_date: document.getElementById('f-file-sent').value || null,
+                proof_received_from_press_date: document.getElementById('f-proof-received').value || null,
+                proof_reviewer_name: cleanProofRevs.join('، ') || null,
+                proof_reviewers: cleanProofRevs,
+                proof_status: document.getElementById('f-proof-status').value,
+                revisions: currentRevisions,
+                final_ok_date: document.getElementById('f-final-ok').value || null,
+                ordered_quantity: parseInt(document.getElementById('f-ordered-qty').value) || 0,
+                batch_received_date: document.getElementById('f-batch-received').value || null,
+                department_notified_date: document.getElementById('f-dept-notified').value || null,
+                batch_reviewer_name: cleanBatchRevs.join('، ') || null,
+                batch_reviewers: cleanBatchRevs,
+                batch_status: document.getElementById('f-batch-status').value,
+                batch_issue_details: document.getElementById('f-batch-issue-details').value.trim() || null,
+                reprint_quantity: parseInt(document.getElementById('f-reprint-qty').value) || 0,
+                updated_at: new Date().toISOString()
+            };
+
+            const { error } = await supabaseClient.from('booklet_orders').update(payload).eq('id', orderId);
+
+            if (error) {
+                showToast('Error: ' + error.message);
+            } else {
+                showToast(currentLang === 'ar' ? 'تم حفظ التحديثات بنجاح' : 'Changes saved successfully');
+                closeOrderModal();
+                loadAllData();
+            }
+        }
+
+        async function deleteCurrentOrder() {
+            const orderId = document.getElementById('edit-order-id').value;
+            if (!orderId || !supabaseClient) return;
+            if (!confirm(currentLang === 'ar' ? 'هل تريد إلغاء هذه المادة من الصف؟' : 'Remove this subject from grade?')) return;
+
+            const { error } = await supabaseClient.from('booklet_orders').delete().eq('id', orderId);
+            if (!error) {
+                showToast(currentLang === 'ar' ? 'تم إلغاء المادة' : 'Subject removed');
+                closeOrderModal();
+                loadAllData();
+            }
+        }
+
+        // ---------------------------------------------------------
+        // 10. تفعيل وإلغاء مواد الصف (Bulk Assign & Unassign)
+        // ---------------------------------------------------------
+        function openBulkAssignModal() {
+            const currentGrade = document.getElementById('grade-selector').value;
+            if (currentGrade !== 'ALL') {
+                document.getElementById('bulk-grade-select').value = currentGrade;
+            }
+            renderBulkSubjectsCheckboxes();
+            document.getElementById('bulk-modal').classList.remove('hidden');
+        }
+
+        function closeBulkModal() {
+            document.getElementById('bulk-modal').classList.add('hidden');
+        }
+
+        function renderBulkSubjectsCheckboxes() {
+            const gradeId = document.getElementById('bulk-grade-select').value;
+            const existingSubjectIds = ordersList
+                .filter(o => o.grade_id === gradeId)
+                .map(o => o.subject_id);
+
+            const container = document.getElementById('bulk-subjects-list');
+            container.innerHTML = subjectsList.map(sub => {
+                const isChecked = existingSubjectIds.includes(sub.id);
+                return `
+                    <label class="flex items-center gap-2 p-2.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer text-xs font-semibold">
+                        <input type="checkbox" name="bulk-sub" value="${sub.id}" ${isChecked ? 'checked' : ''} class="rounded text-blue-600 shrink-0">
+                        <span>${getSubjectName(sub)}</span>
+                    </label>
+                `;
+            }).join('');
+        }
+
+        function selectAllBulkSubjects() {
+            document.querySelectorAll('input[name="bulk-sub"]').forEach(cb => cb.checked = true);
+        }
+
+        async function submitBulkAssign() {
+            const gradeId = document.getElementById('bulk-grade-select').value;
+            const grade = gradesList.find(g => g.id === gradeId);
+            const checkedIds = [...document.querySelectorAll('input[name="bulk-sub"]:checked')].map(cb => cb.value);
+
+            const existingOrders = ordersList.filter(o => o.grade_id === gradeId);
+            const existingIds = existingOrders.map(o => o.subject_id);
+
+            const toAdd = checkedIds.filter(id => !existingIds.includes(id));
+            const toRemove = existingOrders.filter(o => !checkedIds.includes(o.subject_id));
+
+            if (toRemove.length > 0) {
+                const msg = currentLang === 'ar'
+                    ? `سيتم إلغاء ${toRemove.length} مادة من هذا الصف. هل أنت متأكد؟`
+                    : `This will remove ${toRemove.length} subject(s) from this grade. Continue?`;
+                if (!confirm(msg)) return;
+
+                const idsToDelete = toRemove.map(o => o.id);
+                await supabaseClient.from('booklet_orders').delete().in('id', idsToDelete);
+            }
+
+            if (toAdd.length > 0) {
+                const rows = toAdd.map(subId => ({
+                    grade_id: gradeId,
+                    subject_id: subId,
+                    ordered_quantity: grade ? (grade.student_count || 0) : 0
+                }));
+                await supabaseClient.from('booklet_orders').insert(rows);
+            }
+
+            showToast(currentLang === 'ar' ? 'تم تحديث مواد الصف بنجاح' : 'Grade subjects updated');
+            closeBulkModal();
+            loadAllData();
+        }
+
+        function openNewSubjectModal() {
+            document.getElementById('new-subject-name').value = '';
+            document.getElementById('new-subject-name-en').value = '';
+            document.getElementById('new-subject-code').value = '';
+            document.getElementById('subject-modal').classList.remove('hidden');
+        }
+
+        function closeNewSubjectModal() {
+            document.getElementById('subject-modal').classList.add('hidden');
+        }
+
+        async function saveNewSubject() {
+            const name = document.getElementById('new-subject-name').value.trim();
+            const name_en = document.getElementById('new-subject-name-en').value.trim();
+            const code = document.getElementById('new-subject-code').value.trim();
+            if (!name || !supabaseClient) return;
+
+            const { error } = await supabaseClient.from('booklet_subjects').insert([{ 
+                name, 
+                name_en: name_en || null, 
+                code: code || null 
+            }]);
+            if (error) {
+                showToast('Error: ' + error.message);
+            } else {
+                showToast(currentLang === 'ar' ? 'تمت إضافة المادة بنجاح' : 'Subject added');
+                closeNewSubjectModal();
+                loadAllData();
+            }
+        }
+
+        // ---------------------------------------------------------
+        // 11. إعدادات Supabase & الإشعارات
+        // ---------------------------------------------------------
+        function openConfigModal() {
+            document.getElementById('cfg-supabase-url').value = localStorage.getItem('sb_url') || DEFAULT_SUPABASE_URL;
+            document.getElementById('cfg-supabase-key').value = localStorage.getItem('sb_key') || DEFAULT_SUPABASE_KEY;
+            document.getElementById('config-modal').classList.remove('hidden');
+        }
+
+        function closeConfigModal() {
+            document.getElementById('config-modal').classList.add('hidden');
+        }
+
+        function saveSupabaseConfig() {
+            let url = document.getElementById('cfg-supabase-url').value.trim();
+            url = url.replace(/\/rest\/v1\/?$/i, '').replace(/\/+$/, '');
+            const key = document.getElementById('cfg-supabase-key').value.trim();
+            if (!url || !key) return;
+            localStorage.setItem('sb_url', url);
+            localStorage.setItem('sb_key', key);
+            closeConfigModal();
+            initSupabase();
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            toast.textContent = msg;
+            toast.classList.remove('hidden');
+            setTimeout(() => toast.classList.add('hidden'), 3200);
+        }
+    </script>
+</body>
+</html>

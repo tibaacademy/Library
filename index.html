@@ -8,9 +8,10 @@
     <meta http-equiv="Expires" content="0">
     <title>TIBA Language Academy | نظام إدارة البوكلت والمطبعة</title>
     
+    <!-- Google Fonts: Tajawal & Poppins for crisp, modern typography -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800;900&family=Inter:wght@500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700;800&family=Tajawal:wght@500;700;800;900&display=swap" rel="stylesheet">
     
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -23,7 +24,7 @@
                 darkMode: 'class',
                 theme: {
                     extend: {
-                        fontFamily: { sans: ['Cairo', 'Inter', 'sans-serif'] },
+                        fontFamily: { sans: ['Tajawal', 'Poppins', 'sans-serif'] },
                         colors: { slate: { 850: '#161f32', 950: '#0b1120' } }
                     }
                 }
@@ -35,7 +36,7 @@
         *, *::before, *::after { box-sizing: border-box; }
         body {
             margin: 0;
-            font-family: 'Cairo', 'Inter', system-ui, -apple-system, sans-serif;
+            font-family: 'Tajawal', 'Poppins', system-ui, -apple-system, sans-serif;
             min-height: 100vh;
             display: flex;
             flex-direction: column;
@@ -43,37 +44,34 @@
         }
         .hidden { display: none !important; }
 
-        /* خلفية فاخرة بنقشة أكاديمية وتدرج عميق */
+        /* خلفية نظيفة وهادئة */
         .rich-canvas {
-            background-color: #e6ecf5;
+            background-color: #f1f5f9;
             background-image: 
-                radial-gradient(at 0% 0%, rgba(29, 78, 216, 0.14) 0px, transparent 52%),
-                radial-gradient(at 100% 0%, rgba(225, 29, 72, 0.11) 0px, transparent 52%),
-                radial-gradient(at 50% 100%, rgba(13, 148, 136, 0.11) 0px, transparent 55%),
-                url("data:image/svg+xml,%3Csvg width='52' height='26' viewBox='0 0 52 26' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%231e3a8a' fill-opacity='0.045'%3E%3Cpath d='M10 10c0-2.21-1.79-4-4-4-3.314 0-6-2.686-6-6h2c0 2.21 1.79 4 4 4 3.314 0 6 2.686 6 6 0 2.21 1.79 4 4 4 3.314 0 6 2.686 6 6 0 2.21 1.79 4 4 4v2c-3.314 0-6-2.686-6-6 0-2.21-1.79-4-4-4-3.314 0-6-2.686-6-6zm25.464-1.95l8.486 8.486-1.414 1.414-8.486-8.486 1.414-1.414z' /%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+                radial-gradient(at 0% 0%, rgba(15, 23, 42, 0.04) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(30, 58, 138, 0.04) 0px, transparent 50%);
         }
         html.dark .rich-canvas {
-            background-color: #060a12;
+            background-color: #090e1a;
             background-image: 
-                radial-gradient(at 0% 0%, rgba(37, 99, 235, 0.22) 0px, transparent 52%),
-                radial-gradient(at 100% 0%, rgba(225, 29, 72, 0.18) 0px, transparent 52%),
-                radial-gradient(at 50% 100%, rgba(16, 185, 129, 0.14) 0px, transparent 55%),
-                url("data:image/svg+xml,%3Csvg width='52' height='26' viewBox='0 0 52 26' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%2393c5fd' fill-opacity='0.045'%3E%3Cpath d='M10 10c0-2.21-1.79-4-4-4-3.314 0-6-2.686-6-6h2c0 2.21 1.79 4 4 4 3.314 0 6 2.686 6 6 0 2.21 1.79 4 4 4 3.314 0 6 2.686 6 6 0 2.21 1.79 4 4 4v2c-3.314 0-6-2.686-6-6 0-2.21-1.79-4-4-4-3.314 0-6-2.686-6-6zm25.464-1.95l8.486 8.486-1.414 1.414-8.486-8.486 1.414-1.414z' /%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+                radial-gradient(at 0% 0%, rgba(30, 58, 138, 0.16) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(15, 118, 110, 0.1) 0px, transparent 50%);
         }
 
-        /* بانر TIBA العلوي الفاخر بتصميم معماري متكامل + صور متبدلة */
+        /* بانر TIBA العلوي: السماح للقائمة المنسدلة بالخروج فوق باقي العناصر */
         .tiba-top-banner {
             position: relative;
-            overflow: hidden;
-            background: linear-gradient(120deg, #071124 0%, #112447 42%, #241545 75%, #450a1e 100%);
-            border-bottom: 3px solid #f59e0b;
-            box-shadow: 0 12px 32px -8px rgba(7, 17, 36, 0.65);
+            overflow: visible !important;
+            background: linear-gradient(120deg, #0a1628 0%, #162b4d 55%, #1e293b 100%);
+            border-bottom: 2px solid #e11d48;
+            box-shadow: 0 8px 24px -6px rgba(10, 22, 40, 0.45);
         }
-        .tiba-banner-mesh {
+        .banner-slides-clip {
             position: absolute;
             inset: 0;
-            background-image: url("data:image/svg+xml,%3Csvg width='100' height='100' viewBox='0 0 100 100' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%23fbbf24' stroke-width='0.8' stroke-opacity='0.12'%3E%3Cpath d='M50 0 L100 50 L50 100 L0 50 Z'/%3E%3Cpath d='M50 15 L85 50 L50 85 L15 50 Z'/%3E%3Ccircle cx='50' cy='50' r='12'/%3E%3C/g%3E%3C/svg%3E");
+            overflow: hidden;
             pointer-events: none;
+            z-index: 0;
         }
         .hero-slide-img {
             position: absolute;
@@ -84,30 +82,31 @@
             opacity: 0;
             transition: opacity 1.5s ease-in-out, transform 10s linear;
             transform: scale(1);
-            pointer-events: none;
         }
         .hero-slide-img.active {
-            opacity: 0.42;
-            transform: scale(1.06);
+            opacity: 0.32;
+            transform: scale(1.05);
         }
         .banner-glass-card {
-            background: rgba(9, 17, 34, 0.58);
-            backdrop-filter: blur(14px);
-            -webkit-backdrop-filter: blur(14px);
-            border: 1px solid rgba(255, 255, 255, 0.16);
+            position: relative;
+            z-index: 10;
+            background: rgba(10, 22, 40, 0.55);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.14);
         }
 
         .glass-panel {
-            background: rgba(255, 255, 255, 0.91);
-            backdrop-filter: blur(16px);
-            -webkit-backdrop-filter: blur(16px);
-            border: 1px solid rgba(203, 213, 225, 0.85);
-            box-shadow: 0 8px 28px -6px rgba(15, 23, 42, 0.07);
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(203, 213, 225, 0.8);
+            box-shadow: 0 4px 20px -4px rgba(15, 23, 42, 0.05);
         }
         html.dark .glass-panel {
             background: rgba(17, 25, 43, 0.88);
-            border: 1px solid rgba(51, 65, 85, 0.72);
-            box-shadow: 0 8px 30px -6px rgba(0, 0, 0, 0.45);
+            border: 1px solid rgba(51, 65, 85, 0.7);
+            box-shadow: 0 4px 24px -4px rgba(0, 0, 0, 0.4);
         }
 
         .glass-card {
@@ -120,56 +119,67 @@
         }
 
         /* ========================================================= */
-        /* باترن قوي وألوان متداخلة لبطاقات الصفوف الدراسية          */
+        /* أزرار الصفوف الدراسية بتصميم أنيق، هادئ، ومرتب (Clean Pills) */
         /* ========================================================= */
-        .grade-pill {
-            position: relative;
-            overflow: hidden;
+        .grade-tab-btn {
             display: inline-flex;
             align-items: center;
             gap: 0.45rem;
-            padding: 0.48rem 0.95rem;
-            border-radius: 0.85rem;
-            font-size: 0.78rem;
-            font-weight: 800;
+            padding: 0.45rem 0.9rem;
+            border-radius: 0.75rem;
+            font-size: 0.8rem;
+            font-weight: 700;
             cursor: pointer;
-            transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
-            border: 1.5px solid rgba(255, 255, 255, 0.28);
-            box-shadow: 0 4px 14px -2px rgba(15, 23, 42, 0.16);
+            transition: all 0.2s ease;
+            border: 1px solid #cbd5e1;
+            background-color: #ffffff;
+            color: #334155;
             white-space: nowrap;
-            color: #ffffff;
         }
-        .grade-pill::before {
-            content: '';
-            position: absolute;
-            inset: 0;
-            background-image: url("data:image/svg+xml,%3Csvg width='28' height='28' viewBox='0 0 28 28' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23ffffff' fill-opacity='0.14'%3E%3Cpath d='M14 0l14 14-14 14L0 14z' fill='none' stroke='%23ffffff' stroke-width='1.2' stroke-opacity='0.18'/%3E%3Ccircle cx='14' cy='14' r='2.5'/%3E%3C/g%3E%3C/svg%3E");
-            pointer-events: none;
+        html.dark .grade-tab-btn {
+            background-color: #1e293b;
+            border-color: #334155;
+            color: #e2e8f0;
         }
-        .grade-pill:hover {
-            transform: translateY(-3px) scale(1.04);
-            box-shadow: 0 10px 24px -4px rgba(15, 23, 42, 0.3);
+        .grade-tab-btn:hover {
+            border-color: #94a3b8;
+            background-color: #f8fafc;
+            transform: translateY(-1px);
         }
-        .grade-pill.selected {
-            transform: translateY(-3px) scale(1.07);
-            outline: 3px solid #fbbf24;
-            outline-offset: 2px;
-            box-shadow: 0 14px 28px -4px rgba(15, 23, 42, 0.42);
+        html.dark .grade-tab-btn:hover {
+            background-color: #273549;
         }
 
-        .pill-all    { background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%); }
-        .pill-early  { background: linear-gradient(135deg, #db2777 0%, #9333ea 52%, #4338ca 100%); }
-        .pill-junior { background: linear-gradient(135deg, #1d4ed8 0%, #0284c7 52%, #0d9488 100%); }
-        .pill-middle { background: linear-gradient(135deg, #047857 0%, #059669 52%, #0891b2 100%); }
-        .pill-senior { background: linear-gradient(135deg, #b45309 0%, #d97706 52%, #dc2626 100%); }
+        /* ألوان ناعمة واحترافية لكل مرحلة */
+        .grade-tab-btn.stage-early { border-right: 3.5px solid #db2777; }
+        .grade-tab-btn.stage-junior { border-right: 3.5px solid #2563eb; }
+        .grade-tab-btn.stage-middle { border-right: 3.5px solid #059669; }
+        .grade-tab-btn.stage-senior { border-right: 3.5px solid #d97706; }
+        .grade-tab-btn.stage-all { border-right: 3.5px solid #0f172a; }
+        html.dark .grade-tab-btn.stage-all { border-right: 3.5px solid #f8fafc; }
 
-        .z-header { z-index: 40; }
-        .z-dropdown { z-index: 80; }
-        .z-modal { z-index: 100; }
-        .z-login { z-index: 110; }
-        .z-toast { z-index: 130; }
+        .grade-tab-btn.selected {
+            color: #ffffff !important;
+            border-color: transparent !important;
+            box-shadow: 0 6px 16px -3px rgba(15, 23, 42, 0.25);
+            transform: translateY(-1px);
+        }
+        .grade-tab-btn.stage-all.selected    { background-color: #0f172a; }
+        html.dark .grade-tab-btn.stage-all.selected { background-color: #334155; }
+        .grade-tab-btn.stage-early.selected  { background-color: #be185d; }
+        .grade-tab-btn.stage-junior.selected { background-color: #1d4ed8; }
+        .grade-tab-btn.stage-middle.selected { background-color: #047857; }
+        .grade-tab-btn.stage-senior.selected { background-color: #b45309; }
 
-        svg.clean-icon {
+        /* Z-index layers */
+        .z-header { z-index: 50; }
+        .z-dropdown { z-index: 9999 !important; }
+        .z-modal { z-index: 10000; }
+        .z-login { z-index: 11000; }
+        .z-toast { z-index: 12000; }
+
+        /* شعار نظيف بدون خلفية أو إطار أبيض */
+        img.clean-logo, svg.clean-icon {
             background: transparent !important;
             border: none !important;
             box-shadow: none !important;
@@ -198,9 +208,7 @@
             </div>
 
             <div class="text-center space-y-2 pt-1">
-                <svg class="clean-icon w-12 h-12 mx-auto text-rose-600 dark:text-rose-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25" />
-                </svg>
+                <img src="logo.png" onerror="this.onerror=null; this.src='logo.jpg'; this.onerror=function(){this.style.display='none';}" alt="Logo" class="clean-logo w-16 h-16 mx-auto object-contain">
                 <h1 class="text-xl font-extrabold text-rose-600 dark:text-rose-400">TIBA Language Academy</h1>
                 <p data-i18n="login_subtitle" class="text-xs text-slate-500 dark:text-slate-400 font-semibold">
                     نظام إدارة البوكلت والمطبعة — A School... To Rely On
@@ -219,7 +227,7 @@
 
                 <div id="login-error" class="hidden text-xs font-semibold text-rose-600 dark:text-rose-400 bg-rose-500/10 border border-rose-500/20 rounded-lg px-3 py-2 text-center"></div>
 
-                <button type="submit" id="login-submit-btn" data-i18n="btn_login" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-rose-600 to-rose-700 hover:from-rose-700 hover:to-rose-800 text-white text-sm font-bold shadow-md transition-all">
+                <button type="submit" id="login-submit-btn" data-i18n="btn_login" class="w-full py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-bold shadow-md transition-all">
                     تسجيل الدخول
                 </button>
             </form>
@@ -229,34 +237,37 @@
     <!-- MAIN APP SHELL -->
     <div id="app-shell" class="hidden flex-1 flex flex-col">
 
-        <!-- TOP BANNER -->
+        <!-- ================================================================= -->
+        <!-- TOP HEADER BANNER (Z-Index & Overflow Fixed + Custom Logo)        -->
+        <!-- ================================================================= -->
         <header class="tiba-top-banner z-header">
-            <div class="tiba-banner-mesh"></div>
-            <div id="hero-slideshow-container"></div>
+            <div class="banner-slides-clip" id="hero-slideshow-container"></div>
 
-            <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
-                <div class="banner-glass-card rounded-2xl px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-4">
+            <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5">
+                <div class="banner-glass-card rounded-2xl px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-4">
                     
+                    <!-- الشعار المرفوع باسم logo.png / logo.jpg واسم الأكاديمية بخط Tajawal / Poppins -->
                     <div class="flex items-center gap-3.5">
-                        <svg class="clean-icon w-12 h-12 shrink-0" viewBox="0 0 64 64" fill="none">
-                            <polygon points="32,3 59,18 59,46 32,61 5,46 5,18" stroke="#f59e0b" stroke-width="2.5" fill="rgba(245,158,11,0.12)"/>
-                            <circle cx="32" cy="32" r="20" stroke="#e11d48" stroke-width="2"/>
-                            <text x="32" y="36" text-anchor="middle" fill="#ffffff" font-family="Inter, sans-serif" font-weight="900" font-size="13">T.L.A</text>
+                        <img id="school-logo-img" src="logo.png" onerror="handleLogoFallback(this)" alt="TIBA Logo" class="clean-logo w-12 h-12 object-contain shrink-0">
+                        <svg id="school-logo-svg" class="clean-icon hidden w-11 h-11 text-amber-400 shrink-0" viewBox="0 0 64 64" fill="none">
+                            <circle cx="32" cy="32" r="28" stroke="#e11d48" stroke-width="2.5"/>
+                            <text x="32" y="37" text-anchor="middle" fill="#ffffff" font-family="Poppins, sans-serif" font-weight="800" font-size="14">T.L.A</text>
                         </svg>
                         <div>
-                            <h1 class="text-lg sm:text-xl font-black tracking-tight text-white leading-tight">
-                                TIBA <span class="text-amber-400">Language Academy</span>
+                            <h1 class="text-lg sm:text-xl font-extrabold tracking-wide text-white leading-tight" style="font-family: 'Poppins', 'Tajawal', sans-serif;">
+                                TIBA <span class="text-rose-500">Language Academy</span>
                             </h1>
-                            <div class="flex flex-wrap items-center gap-2.5 text-[11px] sm:text-xs text-slate-200 mt-0.5">
-                                <span data-i18n="app_title" class="font-bold text-rose-400">نظام إدارة البوكلت والمطبعة</span>
-                                <span class="text-slate-500">•</span>
-                                <span class="italic text-slate-300">A School... To Rely On</span>
+                            <div class="flex flex-wrap items-center gap-2 text-xs text-slate-200 mt-0.5">
+                                <span data-i18n="app_title" class="font-bold text-amber-300">نظام إدارة البوكلت والمطبعة</span>
+                                <span class="text-slate-500">|</span>
+                                <span class="text-[11px] text-slate-300 tracking-wide" style="font-family: 'Poppins', sans-serif;">A School... To Rely On</span>
                             </div>
                         </div>
                     </div>
 
+                    <!-- التبويبات الثلاثة الرئيسية -->
                     <nav class="flex items-center gap-1.5 bg-slate-950/75 border border-white/15 p-1 rounded-xl">
-                        <button onclick="switchMainTab('press')" id="tab-btn-press" class="tab-btn px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all bg-gradient-to-r from-rose-600 to-amber-600 text-white shadow">
+                        <button onclick="switchMainTab('press')" id="tab-btn-press" class="tab-btn px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all bg-rose-600 text-white shadow">
                             <span data-i18n="tab_press">المطبعة والعينات</span>
                         </button>
                         <button onclick="switchMainTab('delivery')" id="tab-btn-delivery" class="tab-btn px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-300 hover:text-white">
@@ -267,6 +278,7 @@
                         </button>
                     </nav>
 
+                    <!-- أدوات التحكم -->
                     <div class="flex items-center gap-2.5">
                         <button onclick="logoutUser()" title="تسجيل الخروج" class="w-9 h-9 rounded-full bg-rose-600 hover:bg-rose-700 text-white flex items-center justify-center shadow transition-transform active:scale-95">
                             <svg class="clean-icon w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4">
@@ -276,11 +288,12 @@
 
                         <div class="flex items-center gap-2 bg-slate-900/80 border border-white/15 rounded-full px-3 py-1">
                             <span id="current-user-name" class="text-xs font-bold text-white max-w-[120px] truncate">Admin</span>
-                            <button onclick="toggleLanguage()" class="px-2 py-0.5 rounded-full bg-amber-400 text-slate-950 text-[10px] font-black hover:bg-white transition-colors">
+                            <button onclick="toggleLanguage()" class="px-2 py-0.5 rounded-full bg-amber-400 text-slate-950 text-[10px] font-extrabold hover:bg-white transition-colors">
                                 <span id="lang-label">EN</span>
                             </button>
                         </div>
 
+                        <!-- إشعارات المهام -->
                         <div class="relative" id="notif-wrapper">
                             <button onclick="toggleNotifDropdown()" class="relative p-2 rounded-xl bg-slate-900/80 border border-white/15 text-white hover:bg-slate-800">
                                 <svg class="clean-icon w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -298,26 +311,27 @@
                             </div>
                         </div>
 
+                        <!-- قائمة Settings المنسدلة (تظهر بالكامل فوق الصفحة بـ z-dropdown) -->
                         <div class="relative" id="menu-wrapper">
-                            <button onclick="toggleMenuDropdown()" class="flex items-center gap-1.5 bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-black px-3.5 py-2 rounded-xl shadow transition-colors">
+                            <button onclick="toggleMenuDropdown()" class="flex items-center gap-1.5 bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-extrabold px-3.5 py-2 rounded-xl shadow transition-colors">
                                 <span>⚙ Settings</span>
                             </button>
 
-                            <div id="menu-dropdown" class="hidden absolute mt-2 w-64 glass-panel bg-white dark:bg-slate-900 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-700 z-dropdown overflow-hidden ltr:right-0 rtl:left-0 py-1.5 text-xs font-bold">
-                                <button id="btn-terms-admin" onclick="openTermsModal(); toggleMenuDropdown();" class="hidden w-full text-start px-4 py-2.5 hover:bg-slate-100 dark:hover:bg-slate-800 text-blue-700 dark:text-blue-400 flex items-center justify-between">
-                                    <span data-i18n="menu_terms">إدارة الفترات والأرشيف (Terms)</span>
+                            <div id="menu-dropdown" class="hidden absolute mt-2 w-64 bg-white dark:bg-slate-900 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-700 z-dropdown py-2 text-xs font-bold ltr:right-0 rtl:left-0">
+                                <button id="btn-terms-admin" onclick="openTermsModal(); toggleMenuDropdown();" class="hidden w-full text-start px-4 py-3 hover:bg-slate-100 dark:hover:bg-slate-800 text-blue-700 dark:text-blue-400 flex items-center justify-between">
+                                    <span data-i18n="menu_terms">إدارة الفترات والأرشيف</span>
                                     <span>📅</span>
                                 </button>
-                                <button id="btn-users-admin" onclick="openUsersModal(); toggleMenuDropdown();" class="hidden w-full text-start px-4 py-2.5 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 flex items-center justify-between">
+                                <button id="btn-users-admin" onclick="openUsersModal(); toggleMenuDropdown();" class="hidden w-full text-start px-4 py-3 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 flex items-center justify-between">
                                     <span data-i18n="menu_users">إدارة المستخدمين والصلاحيات</span>
                                     <span>👥</span>
                                 </button>
-                                <button id="btn-banners-admin" onclick="openBannersModal(); toggleMenuDropdown();" class="hidden w-full text-start px-4 py-2.5 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 flex items-center justify-between">
+                                <button id="btn-banners-admin" onclick="openBannersModal(); toggleMenuDropdown();" class="hidden w-full text-start px-4 py-3 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 flex items-center justify-between">
                                     <span data-i18n="menu_banners">صور البانر العلوي</span>
                                     <span>🖼️</span>
                                 </button>
                                 <div class="my-1 border-t border-slate-200 dark:border-slate-800"></div>
-                                <button onclick="toggleTheme(); toggleMenuDropdown();" class="w-full text-start px-4 py-2.5 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 flex items-center justify-between">
+                                <button onclick="toggleTheme(); toggleMenuDropdown();" class="w-full text-start px-4 py-3 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 flex items-center justify-between">
                                     <span data-i18n="menu_theme">الوضع الليلي / النهاري</span>
                                     <span>🌓</span>
                                 </button>
@@ -333,68 +347,68 @@
 
             <section id="view-press" class="space-y-5">
                 
-                <!-- شريط اختيار الدورة / الفترة الدراسية + عرض الأرشيف -->
-                <div class="glass-panel rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-3 border-r-4 border-r-amber-500">
-                    <div class="flex flex-wrap items-center gap-2">
-                        <span data-i18n="lbl_active_term" class="text-xs font-extrabold text-slate-600 dark:text-slate-300 flex items-center gap-1.5">
+                <!-- ========================================================= -->
+                <!-- شريط اختيار الدورة / الفترة بقائمة Select نظيفة           -->
+                <!-- ========================================================= -->
+                <div class="glass-panel rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-3 border-r-4 border-r-blue-700">
+                    <div class="flex flex-wrap items-center gap-3">
+                        <label for="term-selector" data-i18n="lbl_active_term" class="text-xs sm:text-sm font-extrabold text-slate-700 dark:text-slate-200 flex items-center gap-1.5">
                             <span>📌</span>
-                            <span>الدورة / الفترة الحالية:</span>
-                        </span>
-                        <div id="terms-pills-container" class="flex flex-wrap items-center gap-1.5"></div>
+                            <span>الدورة / الفترة الدراسية:</span>
+                        </label>
+                        <select id="term-selector" onchange="onTermSelectChange()" class="bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl px-4 py-2 text-xs sm:text-sm font-extrabold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-600/40 min-w-[210px]">
+                            <!-- الدورات المفعلة تضاف هنا -->
+                        </select>
                     </div>
 
-                    <div class="flex items-center gap-3">
-                        <label class="inline-flex items-center gap-1.5 text-xs font-bold text-slate-500 dark:text-slate-400 cursor-pointer">
-                            <input type="checkbox" id="toggle-show-archived" onchange="renderTermsBar()" class="rounded text-amber-600">
-                            <span data-i18n="lbl_show_archived">إظهار الأرشيف</span>
-                        </label>
-                        <button onclick="openTermsModal()" class="admin-only text-xs font-extrabold text-blue-700 dark:text-blue-400 hover:underline">
-                            <span data-i18n="btn_manage_terms">+ إدارة الفترات والأرشيف</span>
-                        </button>
-                    </div>
+                    <button onclick="openTermsModal()" class="admin-only text-xs font-extrabold text-blue-700 dark:text-blue-400 hover:underline">
+                        <span data-i18n="btn_manage_terms">+ إدارة الفترات والأرشيف</span>
+                    </button>
                 </div>
 
                 <!-- بطاقات الإحصائيات -->
                 <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
                     <div class="glass-panel rounded-2xl p-4 relative overflow-hidden">
-                        <div class="absolute inset-y-0 start-0 w-1.5 bg-gradient-to-b from-slate-600 to-slate-800"></div>
+                        <div class="absolute inset-y-0 start-0 w-1.5 bg-slate-700"></div>
                         <div data-i18n="stat_total" class="text-xs text-slate-500 dark:text-slate-400 font-bold">إجمالي المواد المقدمة</div>
-                        <div id="stat-total" class="text-2xl font-black text-slate-900 dark:text-white mt-1">0</div>
+                        <div id="stat-total" class="text-2xl font-extrabold text-slate-900 dark:text-white mt-1">0</div>
                     </div>
                     <div class="glass-panel rounded-2xl p-4 relative overflow-hidden">
-                        <div class="absolute inset-y-0 start-0 w-1.5 bg-gradient-to-b from-amber-400 to-orange-600"></div>
+                        <div class="absolute inset-y-0 start-0 w-1.5 bg-amber-500"></div>
                         <div data-i18n="stat_proofing" class="text-xs text-slate-500 dark:text-slate-400 font-bold">في مرحلة البروفة / التعديل</div>
-                        <div id="stat-proofing" class="text-2xl font-black text-amber-600 dark:text-amber-400 mt-1">0</div>
+                        <div id="stat-proofing" class="text-2xl font-extrabold text-amber-600 dark:text-amber-400 mt-1">0</div>
                     </div>
                     <div class="glass-panel rounded-2xl p-4 relative overflow-hidden">
-                        <div class="absolute inset-y-0 start-0 w-1.5 bg-gradient-to-b from-blue-500 to-indigo-700"></div>
+                        <div class="absolute inset-y-0 start-0 w-1.5 bg-blue-600"></div>
                         <div data-i18n="stat_printing" class="text-xs text-slate-500 dark:text-slate-400 font-bold">تحت الطباعة (تم الـ OK)</div>
-                        <div id="stat-printing" class="text-2xl font-black text-blue-600 dark:text-blue-400 mt-1">0</div>
+                        <div id="stat-printing" class="text-2xl font-extrabold text-blue-600 dark:text-blue-400 mt-1">0</div>
                     </div>
                     <div class="glass-panel rounded-2xl p-4 relative overflow-hidden">
-                        <div class="absolute inset-y-0 start-0 w-1.5 bg-gradient-to-b from-emerald-500 to-teal-700"></div>
+                        <div class="absolute inset-y-0 start-0 w-1.5 bg-emerald-600"></div>
                         <div data-i18n="stat_completed" class="text-xs text-slate-500 dark:text-slate-400 font-bold">تم الاستلام والفحص بنجاح</div>
-                        <div id="stat-completed" class="text-2xl font-black text-emerald-600 dark:text-emerald-400 mt-1">0</div>
+                        <div id="stat-completed" class="text-2xl font-extrabold text-emerald-600 dark:text-emerald-400 mt-1">0</div>
                     </div>
                 </div>
 
-                <!-- الصفوف الدراسية كـ Pills ملونة بنقشة هندسية قوية -->
+                <!-- ========================================================= -->
+                <!-- الصفوف الدراسية بتصميم أزرار مرتب وأنيق (Clean Grade Tabs)  -->
+                <!-- ========================================================= -->
                 <div class="glass-panel rounded-2xl p-4 space-y-3">
                     <div class="flex flex-wrap items-center justify-between gap-2">
                         <span data-i18n="grades_grid_title" class="text-xs font-extrabold text-slate-600 dark:text-slate-300">
                             اختر الصف الدراسي:
                         </span>
                         <div class="flex items-center gap-2">
-                            <button onclick="openBulkAssignModal()" class="admin-only flex items-center gap-1.5 bg-gradient-to-r from-rose-600 to-pink-600 hover:from-rose-700 hover:to-pink-700 text-white text-xs font-bold px-3.5 py-1.5 rounded-xl shadow-sm transition-all">
-                                <span data-i18n="btn_assign_subjects">+ تفعيل مواد لصف</span>
+                            <button onclick="openBulkAssignModal()" class="admin-only flex items-center gap-1.5 bg-blue-700 hover:bg-blue-800 text-white text-xs font-bold px-3.5 py-2 rounded-xl shadow-sm transition-colors">
+                                <span data-i18n="btn_assign_subjects">+ تفعيل مواد صف</span>
                             </button>
-                            <button onclick="openNewSubjectModal()" class="admin-only flex items-center gap-1 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-600 text-xs font-bold px-3 py-1.5 rounded-xl hover:bg-slate-50">
+                            <button onclick="openNewSubjectModal()" class="admin-only flex items-center gap-1 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-600 text-xs font-bold px-3 py-2 rounded-xl hover:bg-slate-50">
                                 <span data-i18n="btn_new_subject">+ مادة جديدة</span>
                             </button>
                         </div>
                     </div>
 
-                    <div id="grades-pills-bar" class="flex flex-wrap items-center gap-2.5"></div>
+                    <div id="grades-pills-bar" class="flex flex-wrap items-center gap-2"></div>
                 </div>
 
                 <!-- التبويبات الفرعية المستقلة -->
@@ -448,8 +462,8 @@
 
                     <div id="empty-state" class="hidden py-12 text-center px-4">
                         <p data-i18n="empty_msg" class="text-slate-500 dark:text-slate-400 text-sm font-semibold">لا توجد مواد مفعلة في هذه الفترة حالياً.</p>
-                        <button onclick="switchSubView('not_submitted_by_head')" data-i18n="empty_cta" class="mt-3 inline-flex items-center gap-1.5 text-rose-600 dark:text-rose-400 text-sm font-bold hover:underline">
-                            عرض المواد التي لم يقدّمها الهيد بعد لإضافتها ➔
+                        <button onclick="openBulkAssignModal()" data-i18n="empty_cta" class="mt-3 inline-flex items-center gap-1.5 text-blue-700 dark:text-blue-400 text-sm font-bold hover:underline">
+                            + اضغط هنا لتفعيل المواد لهذا الصف
                         </button>
                     </div>
                 </div>
@@ -494,7 +508,9 @@
         </main>
     </div>
 
-    <!-- MODAL: إدارة الفترات والدورات والأرشيف -->
+    <!-- ===================================================================== -->
+    <!-- MODAL: إدارة الفترات والدورات والأرشيف (Settings -> Terms & Archive)   -->
+    <!-- ===================================================================== -->
     <div id="terms-modal" class="fixed inset-0 z-modal hidden flex items-center justify-center p-4 bg-slate-900/65 backdrop-blur-sm">
         <div class="glass-panel bg-white dark:bg-slate-900 w-full max-w-xl max-h-[90vh] rounded-2xl shadow-2xl flex flex-col overflow-hidden">
             <div class="px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
@@ -511,10 +527,15 @@
                     <button onclick="createNewTerm()" class="px-4 py-2 bg-blue-700 hover:bg-blue-800 text-white text-xs font-bold rounded-lg">إضافة الفترة وتفعيلها</button>
                 </div>
 
-                <div class="space-y-2">
-                    <p class="text-[11px] font-bold text-slate-500">التحكم في الصلاحية والأرشفة لكل فترة:</p>
-                    <div id="terms-admin-list" class="space-y-2"></div>
+                <div class="flex items-center justify-between pt-1">
+                    <p class="text-xs font-bold text-slate-600 dark:text-slate-300">قائمة الفترات (النشطة والمؤرشفة):</p>
+                    <label class="inline-flex items-center gap-1.5 text-xs font-bold text-amber-700 dark:text-amber-400 cursor-pointer">
+                        <input type="checkbox" id="toggle-show-archived-modal" onchange="onArchiveFilterToggle()" class="rounded text-amber-600">
+                        <span>إظهار الفترات المؤرشفة في القائمة الرئيسية</span>
+                    </label>
                 </div>
+
+                <div id="terms-admin-list" class="space-y-2"></div>
             </div>
         </div>
     </div>
@@ -700,7 +721,9 @@
         </div>
     </div>
 
-    <!-- MODAL 2: تفعيل مواد لصف -->
+    <!-- ===================================================================== -->
+    <!-- MODAL 2: تفعيل مواد صف (يعرض المواد المفعلة لـ Junior 1 مثلاً ويعمل Check عليها) -->
+    <!-- ===================================================================== -->
     <div id="bulk-modal" class="fixed inset-0 z-modal hidden flex items-center justify-center p-4 bg-slate-900/65 backdrop-blur-sm">
         <div class="glass-panel bg-white dark:bg-slate-900 w-full max-w-xl rounded-2xl shadow-2xl overflow-hidden">
             <div class="px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
@@ -714,15 +737,18 @@
                 </div>
                 <div>
                     <div class="flex items-center justify-between mb-2">
-                        <label data-i18n="bulk_hint" class="text-xs font-semibold text-slate-600 dark:text-slate-400">حدد المواد المفعلة:</label>
-                        <button type="button" onclick="selectAllBulkSubjects()" data-i18n="btn_select_all" class="text-xs text-blue-600 dark:text-blue-400 font-semibold hover:underline">تحديد الكل</button>
+                        <label data-i18n="bulk_hint" class="text-xs font-semibold text-slate-600 dark:text-slate-400">حدد المواد المفعلة (إزالة العلامة تلغي المادة من الصف):</label>
+                        <div class="flex items-center gap-3">
+                            <button type="button" onclick="toggleAllBulkSubjects(true)" data-i18n="btn_select_all" class="text-xs text-blue-600 dark:text-blue-400 font-semibold hover:underline">تحديد الكل</button>
+                            <button type="button" onclick="toggleAllBulkSubjects(false)" data-i18n="btn_unselect_all" class="text-xs text-rose-600 dark:text-rose-400 font-semibold hover:underline">إلغاء الكل</button>
+                        </div>
                     </div>
                     <div id="bulk-subjects-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-64 overflow-y-auto p-2 border border-slate-200 dark:border-slate-700 rounded-xl"></div>
                 </div>
             </div>
             <div class="px-6 py-4 border-t border-slate-200 dark:border-slate-800 flex justify-end gap-2">
                 <button onclick="closeBulkModal()" data-i18n="btn_cancel" class="px-4 py-2 text-sm font-semibold text-slate-600">إلغاء</button>
-                <button id="bulk-save-btn" onclick="submitBulkAssign()" data-i18n="btn_apply_subjects" class="px-5 py-2 bg-rose-600 hover:bg-rose-700 text-white text-sm font-bold rounded-lg">حفظ تعديلات الصف</button>
+                <button id="bulk-save-btn" onclick="submitBulkAssign()" data-i18n="btn_apply_subjects" class="px-5 py-2 bg-blue-700 hover:bg-blue-800 text-white text-sm font-bold rounded-lg">حفظ تعديلات الصف</button>
             </div>
         </div>
     </div>
@@ -849,6 +875,7 @@
         let ordersList = [];
         let selectedTermId = 't-default';
         let selectedGradeId = 'ALL';
+        let showArchivedTerms = false;
         let activeSubView = 'active_orders';
         let currentRevisions = [];
         let currentProofReviewers = [];
@@ -869,12 +896,11 @@
                 tab_delivery: "التسليم للمدرسين",
                 tab_library: "المكتبة",
                 notif_title: "المهام والإجراءات المطلوبة",
-                menu_terms: "إدارة الفترات والأرشيف (Terms)",
+                menu_terms: "إدارة الفترات والأرشيف",
                 menu_users: "إدارة المستخدمين والصلاحيات",
                 menu_banners: "صور البانر العلوي",
                 menu_theme: "الوضع الليلي / النهاري",
-                lbl_active_term: "الدورة / الفترة الحالية:",
-                lbl_show_archived: "إظهار الأرشيف",
+                lbl_active_term: "الدورة / الفترة الدراسية:",
                 btn_manage_terms: "+ إدارة الفترات والأرشيف",
                 terms_modal_title: "إدارة الفترات والدورات والأرشيف",
                 stat_total: "إجمالي المواد المقدمة",
@@ -895,7 +921,7 @@
                 opt_received: "تم الاستلام / قيد الفحص",
                 opt_completed: "مكتملة وسليمة",
                 opt_issue: "بها مشكلة طباعة",
-                btn_assign_subjects: "+ تفعيل مواد لصف",
+                btn_assign_subjects: "+ تفعيل مواد صف",
                 btn_new_subject: "+ مادة جديدة",
                 th_grade: "الصف",
                 th_subject: "المادة",
@@ -907,7 +933,7 @@
                 th_batch_check: "الاستلام والفحص",
                 th_actions: "الإدارة",
                 empty_msg: "لا توجد مواد مفعلة في هذه الفترة حالياً.",
-                empty_cta: "عرض المواد التي لم يقدّمها الهيد بعد لإضافتها ➔",
+                empty_cta: "+ اضغط هنا لتفعيل المواد لهذا الصف",
                 delivery_title: "قسم التسليم للمدرسين والفصول",
                 delivery_desc: "هذا القسم مخصص لتوزيع البوكلت المستلم على مدرسي كل فصل وحصر العجز والزيادة.",
                 library_title: "قسم المكتبة",
@@ -946,8 +972,9 @@
                 btn_edit_data: "تعديل البيانات",
                 btn_close: "إغلاق",
                 bulk_title: "تفعيل / إلغاء مواد البوكلت لصف دراسي",
-                bulk_hint: "حدد المواد المفعلة:",
+                bulk_hint: "حدد المواد المفعلة (إزالة العلامة تلغي المادة من الصف):",
                 btn_select_all: "تحديد الكل",
+                btn_unselect_all: "إلغاء الكل",
                 btn_apply_subjects: "حفظ تعديلات الصف",
                 new_sub_title: "إضافة مادة دراسية جديدة",
                 lbl_sub_ar: "اسم المادة بالعربي",
@@ -972,8 +999,7 @@
                 menu_users: "Manage Users & Roles",
                 menu_banners: "Header Banner Images",
                 menu_theme: "Dark / Light Mode",
-                lbl_active_term: "Active Term / Edition:",
-                lbl_show_archived: "Show Archived",
+                lbl_active_term: "Term / Edition:",
                 btn_manage_terms: "+ Manage Terms & Archive",
                 terms_modal_title: "Manage Terms, Editions & Archive",
                 stat_total: "Total Submitted Subjects",
@@ -1006,7 +1032,7 @@
                 th_batch_check: "Batch Receipt & Check",
                 th_actions: "Actions",
                 empty_msg: "No subjects active in this term yet.",
-                empty_cta: "View subjects not submitted by Head yet ➔",
+                empty_cta: "+ Click here to assign subjects for this grade",
                 delivery_title: "Teachers & Classrooms Delivery",
                 delivery_desc: "This module tracks booklet distribution to classroom teachers.",
                 library_title: "Library Module",
@@ -1045,8 +1071,9 @@
                 btn_edit_data: "Edit Details",
                 btn_close: "Close",
                 bulk_title: "Assign / Unassign Subjects for Grade",
-                bulk_hint: "Check active subjects:",
+                bulk_hint: "Check active subjects (unchecking removes from grade):",
                 btn_select_all: "Select All",
+                btn_unselect_all: "Unselect All",
                 btn_apply_subjects: "Save Grade Subjects",
                 new_sub_title: "Add New Subject",
                 lbl_sub_ar: "Subject Name (Arabic)",
@@ -1072,6 +1099,18 @@
                 if (mw && !mw.contains(e.target)) document.getElementById('menu-dropdown').classList.add('hidden');
             });
         });
+
+        // معالجة ذكية للشعار المرفوع باسم logo.png أو logo.jpg
+        function handleLogoFallback(imgEl) {
+            if (!imgEl.dataset.triedJpg) {
+                imgEl.dataset.triedJpg = '1';
+                imgEl.src = 'logo.jpg';
+            } else {
+                imgEl.classList.add('hidden');
+                const svg = document.getElementById('school-logo-svg');
+                if (svg) svg.classList.remove('hidden');
+            }
+        }
 
         function getBannerImagesList() {
             const saved = localStorage.getItem('tiba_custom_banners');
@@ -1197,7 +1236,7 @@
                 document.querySelectorAll('.admin-only').forEach(el => el.classList.add('hidden'));
             }
 
-            renderTermsBar();
+            renderTermSelector();
             renderGradesPillsBar();
             renderOrdersTable();
             renderMissingHeadView();
@@ -1288,7 +1327,7 @@
 
             if (!termsRes.error && termsRes.data && termsRes.data.length > 0) {
                 termsList = termsRes.data;
-                const activeTerms = termsList.filter(t => t.is_active && !t.is_archived);
+                const activeTerms = termsList.filter(t => t.is_active && (showArchivedTerms || !t.is_archived));
                 if (String(selectedTermId).startsWith('t-') || !termsList.some(t => t.id === selectedTermId)) {
                     selectedTermId = activeTerms.length > 0 ? activeTerms[0].id : termsList[0].id;
                 }
@@ -1315,7 +1354,7 @@
             }
 
             populateBulkGradeSelect();
-            renderTermsBar();
+            renderTermSelector();
             renderGradesPillsBar();
             renderOrdersTable();
             renderMissingHeadView();
@@ -1335,34 +1374,35 @@
         }
 
         // ---------------------------------------------------------
-        // إدارة الفترات والدورات والأرشيف (Terms & Archive)
+        // قائمة Select لاختيار الدورة / الفترة + إدارة الأرشيف من Settings
         // ---------------------------------------------------------
         function getTermOrders() {
             return ordersList.filter(o => !o.term_id || o.term_id === selectedTermId);
         }
 
-        function renderTermsBar() {
-            const container = document.getElementById('terms-pills-container');
-            if (!container) return;
+        function renderTermSelector() {
+            const sel = document.getElementById('term-selector');
+            if (!sel) return;
 
-            const showArchived = document.getElementById('toggle-show-archived')?.checked || false;
-            const visibleTerms = termsList.filter(t => t.is_active && (showArchived || !t.is_archived));
+            const visibleTerms = termsList.filter(t => t.is_active && (showArchivedTerms || !t.is_archived));
+            sel.innerHTML = '';
 
-            container.innerHTML = visibleTerms.map(term => {
-                const isSelected = term.id === selectedTermId;
+            visibleTerms.forEach(term => {
                 const label = (currentLang === 'en' && term.name_en) ? term.name_en : term.name;
-                const archBadge = term.is_archived ? ` <span class="text-[10px] opacity-80">(${currentLang === 'ar' ? 'أرشيف' : 'Archived'})</span>` : '';
-                return `
-                    <button onclick="selectTerm('${term.id}')" class="px-3.5 py-1.5 rounded-xl text-xs font-extrabold transition-all ${isSelected ? 'bg-gradient-to-r from-rose-600 to-amber-600 text-white shadow' : 'bg-slate-200/80 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-300 dark:hover:bg-slate-700'}">
-                        ${label}${archBadge}
-                    </button>
-                `;
-            }).join('');
+                const suffix = term.is_archived ? (currentLang === 'ar' ? ' [أرشيف]' : ' [Archived]') : '';
+                sel.add(new Option(label + suffix, term.id));
+            });
+
+            if (visibleTerms.some(t => t.id === selectedTermId)) {
+                sel.value = selectedTermId;
+            } else if (visibleTerms.length > 0) {
+                selectedTermId = visibleTerms[0].id;
+                sel.value = selectedTermId;
+            }
         }
 
-        function selectTerm(termId) {
-            selectedTermId = termId;
-            renderTermsBar();
+        function onTermSelectChange() {
+            selectedTermId = document.getElementById('term-selector').value;
             renderGradesPillsBar();
             renderOrdersTable();
             renderMissingHeadView();
@@ -1370,7 +1410,14 @@
             buildTaskNotifications();
         }
 
+        function onArchiveFilterToggle() {
+            showArchivedTerms = document.getElementById('toggle-show-archived-modal').checked;
+            renderTermSelector();
+            onTermSelectChange();
+        }
+
         async function openTermsModal() {
+            document.getElementById('toggle-show-archived-modal').checked = showArchivedTerms;
             document.getElementById('terms-modal').classList.remove('hidden');
             renderTermsAdminList();
         }
@@ -1441,7 +1488,7 @@
         }
 
         // ---------------------------------------------------------
-        // الصفوف الدراسية كـ Pills ملونة بنقشة هندسية قوية
+        // الصفوف الدراسية بتصميم أنيق ومرتب (Clean Grade Tabs)
         // ---------------------------------------------------------
         function renderGradesPillsBar() {
             const bar = document.getElementById('grades-pills-bar');
@@ -1451,21 +1498,21 @@
             const allSelected = selectedGradeId === 'ALL';
 
             let html = `
-                <button onclick="selectGradePill('ALL')" class="grade-pill pill-all ${allSelected ? 'selected' : ''}">
+                <button onclick="selectGradePill('ALL')" class="grade-tab-btn stage-all ${allSelected ? 'selected' : ''}">
                     <span>${t('all_grades')}</span>
-                    <span class="px-1.5 py-0.2 rounded-full text-[10px] bg-white/20">${termOrders.length}</span>
+                    <span class="px-1.5 py-0.2 rounded-md text-[11px] ${allSelected ? 'bg-white/20 text-white' : 'bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200'}">${termOrders.length}</span>
                 </button>
             `;
 
             gradesList.forEach(g => {
                 const count = termOrders.filter(o => o.grade_id === g.id).length;
                 const isSelected = selectedGradeId === g.id;
-                const stageClass = `pill-${g.stage || 'junior'}`;
+                const stageClass = `stage-${g.stage || 'junior'}`;
 
                 html += `
-                    <button onclick="selectGradePill('${g.id}')" class="grade-pill ${stageClass} ${isSelected ? 'selected' : ''}">
+                    <button onclick="selectGradePill('${g.id}')" class="grade-tab-btn ${stageClass} ${isSelected ? 'selected' : ''}">
                         <span>${g.name}</span>
-                        ${count > 0 ? `<span class="px-1.5 py-0.2 rounded-full text-[10px] bg-black/25">${count}</span>` : ''}
+                        <span class="px-1.5 py-0.2 rounded-md text-[11px] ${isSelected ? 'bg-white/25 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'}">${count}</span>
                     </button>
                 `;
             });
@@ -1577,16 +1624,25 @@
             }
         }
 
+        // ---------------------------------------------------------
+        // تفعيل مواد صف (مُصلح بالكامل: يطابق الأسماء ويفعّل الـ Checkmarks بدقة)
+        // ---------------------------------------------------------
         function populateBulkGradeSelect() {
             const bulkSelect = document.getElementById('bulk-grade-select');
             if (!bulkSelect) return;
+            const prev = bulkSelect.value;
             bulkSelect.innerHTML = '';
             gradesList.forEach(g => { bulkSelect.add(new Option(g.name, g.id)); });
+            if (prev && [...bulkSelect.options].some(o => o.value === prev)) {
+                bulkSelect.value = prev;
+            }
         }
 
-        function openBulkAssignModal() {
+        async function openBulkAssignModal() {
             populateBulkGradeSelect();
-            if (selectedGradeId !== 'ALL') document.getElementById('bulk-grade-select').value = selectedGradeId;
+            if (selectedGradeId !== 'ALL') {
+                document.getElementById('bulk-grade-select').value = selectedGradeId;
+            }
             renderBulkSubjectsCheckboxes();
             document.getElementById('bulk-modal').classList.remove('hidden');
         }
@@ -1594,22 +1650,38 @@
         function closeBulkModal() { document.getElementById('bulk-modal').classList.add('hidden'); }
 
         function renderBulkSubjectsCheckboxes() {
-            const gradeId = document.getElementById('bulk-grade-select').value;
+            const selectedGId = document.getElementById('bulk-grade-select').value;
+            const selectedGradeObj = gradesList.find(g => g.id === selectedGId);
             const termOrders = getTermOrders();
-            const existingSubjectIds = termOrders.filter(o => o.grade_id === gradeId).map(o => o.subject_id);
+
+            // مطابقة السجلات سواء بالـ UUID أو بالاسم لضمان عدم ضياع التحديد أبداً
+            const gradeOrders = termOrders.filter(o => {
+                if (o.grade_id === selectedGId) return true;
+                const og = gradesList.find(g => g.id === o.grade_id);
+                return og && selectedGradeObj && og.name === selectedGradeObj.name;
+            });
+
+            const activeSubjectIds = gradeOrders.map(o => o.subject_id);
+            const activeSubjectNames = gradeOrders.map(o => {
+                const s = subjectsList.find(sub => sub.id === o.subject_id);
+                return s ? s.name : '';
+            });
+
             const container = document.getElementById('bulk-subjects-list');
             container.innerHTML = subjectsList.map(sub => {
-                const isChecked = existingSubjectIds.includes(sub.id);
+                const isChecked = activeSubjectIds.includes(sub.id) || activeSubjectNames.includes(sub.name);
                 return `
-                    <label class="flex items-center gap-2 p-2.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer text-xs font-bold">
-                        <input type="checkbox" name="bulk-sub" value="${sub.id}" ${isChecked ? 'checked' : ''} class="rounded text-rose-600 shrink-0 w-4 h-4">
+                    <label class="flex items-center gap-2.5 p-2.5 rounded-xl border ${isChecked ? 'border-blue-500 bg-blue-50/70 dark:bg-blue-950/40' : 'border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800'} cursor-pointer text-xs font-bold transition-colors">
+                        <input type="checkbox" name="bulk-sub" value="${sub.id}" ${isChecked ? 'checked' : ''} class="rounded text-blue-600 shrink-0 w-4 h-4">
                         <span>${getSubjectName(sub)}</span>
                     </label>
                 `;
             }).join('');
         }
 
-        function selectAllBulkSubjects() { document.querySelectorAll('input[name="bulk-sub"]').forEach(cb => cb.checked = true); }
+        function toggleAllBulkSubjects(checkedState) {
+            document.querySelectorAll('input[name="bulk-sub"]').forEach(cb => cb.checked = checkedState);
+        }
 
         async function submitBulkAssign() {
             if (!supabaseClient) return;
@@ -1652,7 +1724,7 @@
                     if (insErr) throw insErr;
                 }
 
-                showToast(currentLang === 'ar' ? 'تم حفظ وتفعيل مواد الصف بنجاح ✓' : 'Saved successfully ✓');
+                showToast(currentLang === 'ar' ? 'تم حفظ وتحديث مواد الصف بنجاح ✓' : 'Saved successfully ✓');
                 closeBulkModal();
                 await loadAllData();
             } catch (err) {
@@ -1851,7 +1923,7 @@
             });
 
             if (shouldReRender && currentUser) {
-                renderTermsBar();
+                renderTermSelector();
                 renderGradesPillsBar();
                 renderOrdersTable();
                 renderMissingHeadView();
@@ -1885,7 +1957,7 @@
             });
             document.getElementById(`view-${tabName}`).classList.remove('hidden');
             const activeBtn = document.getElementById(`tab-btn-${tabName}`);
-            activeBtn.className = "tab-btn px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all bg-gradient-to-r from-rose-600 to-amber-600 text-white shadow";
+            activeBtn.className = "tab-btn px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all bg-rose-600 text-white shadow";
         }
 
         function toggleNotifDropdown() { document.getElementById('notif-dropdown').classList.toggle('hidden'); }

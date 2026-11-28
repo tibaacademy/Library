@@ -118,7 +118,7 @@
     <!-- MAIN APP SHELL -->
     <div id="app-shell" class="hidden flex-1 flex flex-col">
 
-        <!-- TOP HEADER BANNER (أكبر حجماً لإبراز صور الخلفية 1-9.png) -->
+        <!-- TOP HEADER BANNER -->
         <header class="tiba-top-banner z-header">
             <div class="banner-slides-clip" id="hero-slideshow-container"></div>
             <div class="banner-overlay-grad"></div>
@@ -189,7 +189,7 @@
         <!-- MAIN CONTAINER -->
         <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-5">
 
-            <!-- شريط اختيار الدورة فقط (بدون زر إدارة الفترات من الخارج) -->
+            <!-- شريط اختيار الدورة فقط -->
             <div class="glass-panel rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-3 border-r-4 border-r-blue-700">
                 <div class="flex flex-wrap items-center gap-3">
                     <label for="term-selector" data-i18n="lbl_active_term" class="text-xs sm:text-sm font-extrabold flex items-center gap-1.5"><span>📌</span><span>الدورة / الفترة الدراسية:</span></label>
@@ -204,7 +204,7 @@
             <!-- VIEW 1: المطبعة والعينات -->
             <section id="view-press" class="space-y-5">
 
-                <!-- بطاقات الإحصائيات مع أزرار علامة التعجب (!) البيضاوية التفاعلية -->
+                <!-- بطاقات الإحصائيات مع أزرار علامة التعجب (!) -->
                 <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
                     <div class="glass-panel rounded-2xl p-4 relative overflow-hidden">
                         <div class="absolute inset-y-0 start-0 w-1.5 bg-slate-700"></div>
@@ -243,7 +243,7 @@
                     </div>
                 </div>
 
-                <!-- تصميم المراحل الدراسية المقسمة (KG / Junior / Middle / Senior) -->
+                <!-- تصميم المراحل الدراسية المقسمة -->
                 <div class="glass-panel rounded-2xl p-4 space-y-3">
                     <div class="flex flex-wrap items-center justify-between gap-2">
                         <span data-i18n="grades_grid_title" class="text-xs font-extrabold text-slate-700 dark:text-slate-200">اختر المرحلة أو الصف الدراسي:</span>
@@ -318,7 +318,7 @@
                 </div>
             </section>
 
-            <!-- VIEW 2: التقارير الشاملة (Reports Tab) -->
+            <!-- VIEW 2: التقارير الشاملة -->
             <section id="view-reports" class="hidden space-y-5">
                 <div class="glass-panel rounded-2xl p-5 space-y-4">
                     <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 dark:border-slate-800 pb-4">
@@ -355,7 +355,7 @@
         </main>
     </div>
 
-    <!-- MODAL: تفاصيل بطاقات الإحصائيات (زر !) -->
+    <!-- MODAL: تفاصيل بطاقات الإحصائيات -->
     <div id="stat-details-modal" class="fixed inset-0 z-modal hidden flex items-center justify-center p-4 bg-slate-900/65 backdrop-blur-sm">
         <div class="glass-panel bg-white dark:bg-slate-900 w-full max-w-2xl max-h-[85vh] rounded-2xl shadow-2xl flex flex-col overflow-hidden">
             <div class="px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
@@ -366,7 +366,7 @@
         </div>
     </div>
 
-    <!-- MODAL: إدارة الفترات والأرشيف (في السيتينج فقط) -->
+    <!-- MODAL: إدارة الفترات والأرشيف -->
     <div id="terms-modal" class="fixed inset-0 z-modal hidden flex items-center justify-center p-4 bg-slate-900/65 backdrop-blur-sm">
         <div class="glass-panel bg-white dark:bg-slate-900 w-full max-w-xl max-h-[90vh] rounded-2xl shadow-2xl flex flex-col overflow-hidden">
             <div class="px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
@@ -561,7 +561,7 @@
         </div>
     </div>
 
-    <!-- MODAL 2: تفعيل مواد وكتب الصف (تعدد البوكلت تحت كل مادة بالإنجليزي) -->
+    <!-- MODAL 2: تفعيل مواد وكتب الصف -->
     <div id="bulk-modal" class="fixed inset-0 z-modal hidden flex items-center justify-center p-4 bg-slate-900/65 backdrop-blur-sm">
         <div class="glass-panel bg-white dark:bg-slate-900 w-full max-w-2xl max-h-[90vh] rounded-2xl shadow-2xl flex flex-col overflow-hidden">
             <div class="px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
@@ -660,7 +660,6 @@
             { id: 'g-s1',   name: 'Senior 1',    sort_order: 13, stage: 'senior' },
             { id: 'g-s2',   name: 'Senior 2',    sort_order: 14, stage: 'senior' }
         ];
-        // كافة المواد مكتوبة بالإنجليزية بالكامل
         const BUILTIN_SUBJECTS = [
             { id: 's-ar',   name: 'Arabic',         name_en: 'Arabic',         code: 'AR',    is_kg_only: false },
             { id: 's-en',   name: 'English',        name_en: 'English',        code: 'EN',    is_kg_only: false },
@@ -807,17 +806,14 @@
             if (nextDot) nextDot.className = "w-5 h-2 rounded-full transition-all bg-amber-400";
         }
 
-        function openBannersModal() { document.getElementById('banners-textarea').value = getBannerImagesList().join('
-'); document.getElementById('banners-modal').classList.remove('hidden'); }
+        function openBannersModal() { document.getElementById('banners-textarea').value = getBannerImagesList().join('\n'); document.getElementById('banners-modal').classList.remove('hidden'); }
         function closeBannersModal() { document.getElementById('banners-modal').classList.add('hidden'); }
         function saveCustomBanners() {
-            const lines = document.getElementById('banners-textarea').value.split('
-').map(s => s.trim()).filter(Boolean);
+            const lines = document.getElementById('banners-textarea').value.split('\n').map(s => s.trim()).filter(Boolean);
             if (lines.length) { localStorage.setItem('tiba_custom_banners_v2', JSON.stringify(lines)); initHeroSlideshow(); showToast('تم تحديث صور البانر ✓'); }
             closeBannersModal();
         }
-        function resetDefaultBanners() { localStorage.removeItem('tiba_custom_banners_v2'); document.getElementById('banners-textarea').value = DEFAULT_BANNERS.join('
-'); initHeroSlideshow(); }
+        function resetDefaultBanners() { localStorage.removeItem('tiba_custom_banners_v2'); document.getElementById('banners-textarea').value = DEFAULT_BANNERS.join('\n'); initHeroSlideshow(); }
         function toggleMenuDropdown() { document.getElementById('menu-dropdown').classList.toggle('hidden'); }
 
         function checkSavedSession() {
@@ -830,8 +826,10 @@
             const u = document.getElementById('login-username').value.trim(), p = document.getElementById('login-password').value.trim();
             const errEl = document.getElementById('login-error'); errEl.classList.add('hidden');
             if (supabaseClient) {
-                const { data } = await supabaseClient.from('booklet_users').select('*').ilike('username', u).eq('password', p).eq('is_active', true).maybeSingle();
-                if (data) { currentUser = data; localStorage.setItem('booklet_user_session', JSON.stringify(data)); enterApp(); return; }
+                try {
+                    const { data } = await supabaseClient.from('booklet_users').select('*').ilike('username', u).eq('password', p).eq('is_active', true).maybeSingle();
+                    if (data) { currentUser = data; localStorage.setItem('booklet_user_session', JSON.stringify(data)); enterApp(); return; }
+                } catch {}
             }
             if (u.toLowerCase() === 'admin' && p === '1234') {
                 currentUser = { id: 'default-admin', username: 'admin', full_name: 'Mahmoud Salah', role: 'admin' };
@@ -970,9 +968,6 @@
         async function toggleTermActive(id, st) { if (!String(id).startsWith('t-')) { await supabaseClient.from('booklet_terms').update({ is_active: st }).eq('id', id); await loadAllData(); renderTermsAdminList(); } }
         async function toggleTermArchive(id, st) { if (!String(id).startsWith('t-')) { await supabaseClient.from('booklet_terms').update({ is_archived: st }).eq('id', id); await loadAllData(); renderTermsAdminList(); } }
 
-        // ---------------------------------------------------------
-        // تصميم مجموعات المراحل التفاعلية (KG / Junior / Middle / Senior)
-        // ---------------------------------------------------------
         function renderGradesClusters() {
             const allSlot = document.getElementById('all-grades-pill-slot');
             const grid = document.getElementById('grades-clusters-grid');
@@ -1023,9 +1018,6 @@
             renderGradesClusters(); renderOrdersTable(); renderMissingHeadView();
         }
 
-        // ---------------------------------------------------------
-        // تفاصيل بطاقات الإحصائيات عند الضغط على (!)
-        // ---------------------------------------------------------
         function openStatDetailsModal(category) {
             const termOrders = getTermOrders();
             let filtered = [], title = '';
@@ -1067,9 +1059,6 @@
             document.getElementById('stat-details-modal').classList.remove('hidden');
         }
 
-        // ---------------------------------------------------------
-        // تبويب التقارير الشاملة (Comprehensive Reports)
-        // ---------------------------------------------------------
         function renderReportsView() {
             const filterSel = document.getElementById('report-grade-filter');
             const prevVal = filterSel.value || 'ALL';
@@ -1145,23 +1134,18 @@
 
         function copyFullTextReport() {
             const termOrders = getTermOrders();
-            const lines = [`تقرير الموقف التنفيذي للبوكلت - TIBA Language Academy`];
+            const lines = ['تقرير الموقف التنفيذي للبوكلت - TIBA Language Academy'];
             gradesList.forEach(g => {
                 const missing = getMissingBookletsForGrade(g);
                 const gOrders = termOrders.filter(o => o.grade_id === g.id);
                 if (!missing.length && !gOrders.length) return;
-                lines.push(`
-=== ${g.name} ===`);
-                gOrders.forEach(o => lines.push(`✓ ${getSubjectName(subjectsList.find(s => s.id === o.subject_id))} ${o.booklet_title ? `(${o.booklet_title})` : ''}: ${getOrderComputedStage(o)}`));
-                missing.forEach(m => lines.push(`⏳ لم يُقدم بعد: ${getSubjectName(m.subject)} ${m.booklet_title ? `(${m.booklet_title})` : ''}`));
+                lines.push('\n=== ' + g.name + ' ===');
+                gOrders.forEach(o => lines.push('✓ ' + getSubjectName(subjectsList.find(s => s.id === o.subject_id)) + (o.booklet_title ? ' (' + o.booklet_title + ')' : '') + ': ' + getOrderComputedStage(o)));
+                missing.forEach(m => lines.push('⏳ لم يُقدم بعد: ' + getSubjectName(m.subject) + (m.booklet_title ? ' (' + m.booklet_title + ')' : '')));
             });
-            navigator.clipboard.writeText(lines.join('
-')).then(() => showToast('تم نسخ التقرير الشامل بنجاح ✓'));
+            navigator.clipboard.writeText(lines.join('\n')).then(() => showToast('تم نسخ التقرير الشامل بنجاح ✓'));
         }
 
-        // ---------------------------------------------------------
-        // باقي العمليات الأساسية (الهيد، تعدد البوكلت، الجدول)
-        // ---------------------------------------------------------
         function switchSubView(v) {
             activeSubView = v;
             const isAct = v === 'active_orders';
@@ -1369,8 +1353,7 @@
                 { t: '5. Batch Received', d: o.batch_received_date || '—', ok: !!o.batch_received_date },
                 { t: '6. Final Inspection', d: o.batch_status, ok: o.batch_status === 'ok' }
             ];
-            currentTimelineText = steps.map(s => `${s.t}: ${s.d}`).join('
-');
+            currentTimelineText = steps.map(s => `${s.t}: ${s.d}`).join('\n');
             document.getElementById('tl-body').innerHTML = steps.map(s => `<div class="flex justify-between p-3 mb-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold"><span>${s.t}</span><span class="${s.ok ? 'text-emerald-600' : 'text-slate-400'}">${s.d}</span></div>`).join('');
             document.getElementById('timeline-modal').classList.remove('hidden');
         }
@@ -1478,7 +1461,6 @@
             if (rerender && currentUser) { renderTermSelector(); renderGradesClusters(); renderOrdersTable(); renderMissingHeadView(); buildTaskNotifications(); }
         }
         function t(k) { return I18N[currentLang]?.[k] || k; }
-        // إظهار أسماء المواد بالإنجليزية دائماً حسب طلبك
         function getSubjectName(sub) { return sub ? (sub.name_en || sub.name) : '-'; }
 
         function initTheme() { document.documentElement.classList.toggle('dark', localStorage.getItem('booklet_theme') === 'dark'); }

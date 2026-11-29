@@ -86,38 +86,76 @@
         .glass-card { background: rgba(248, 250, 252, 0.92); border: 1px solid rgba(226, 232, 240, 0.95); }
         html.dark .glass-card { background: rgba(12, 19, 34, 0.82); border: 1px solid rgba(51, 65, 85, 0.65); }
 
-        /* أزرار المراحل المضيئة */
-        .stage-glow-wrap { position: relative; display: inline-flex; align-items: center; justify-content: center; padding: 6px 0; }
-        .stage-glow-bar { position: absolute; top: 0; bottom: 0; width: 44%; border-radius: 12px; transition: all 0.35s cubic-bezier(0.22, 1, 0.36, 1); z-index: 0; }
-        .stage-glow-wrap:hover .stage-glow-bar,
-        .stage-glow-wrap.active .stage-glow-bar { width: 78%; }
+        /* ========================================================================= */
+        /* أزرار المراحل (كل مرحلة في سطر مستقل بألوان هادئة وراقية غير فسفورية)   */
+        /* ========================================================================= */
+        .stage-row-card {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+            padding: 0.65rem 1rem;
+            border-radius: 1rem;
+            border: 1px solid rgba(203, 213, 225, 0.75);
+            background: rgba(248, 250, 252, 0.75);
+            transition: background-color 0.2s ease, border-color 0.2s ease;
+        }
+        html.dark .stage-row-card {
+            border-color: rgba(51, 65, 85, 0.75);
+            background: rgba(15, 23, 42, 0.65);
+        }
 
-        .glow-all    .stage-glow-bar { background: #64748b; box-shadow: 0 0 18px #64748b, 0 0 32px rgba(100,116,139,0.5); }
-        .glow-early  .stage-glow-bar { background: #ff2a5f; box-shadow: 0 0 18px #ff2a5f, 0 0 34px rgba(255,42,95,0.65); }
-        .glow-junior .stage-glow-bar { background: #00c6ff; box-shadow: 0 0 18px #00c6ff, 0 0 34px rgba(0,198,255,0.65); }
-        .glow-middle .stage-glow-bar { background: #10e856; box-shadow: 0 0 18px #10e856, 0 0 34px rgba(16,232,86,0.65); }
-        .glow-senior .stage-glow-bar { background: #f59e0b; box-shadow: 0 0 18px #f59e0b, 0 0 34px rgba(245,158,11,0.65); }
+        .stage-glow-wrap {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 4px 0;
+        }
+        .stage-glow-bar {
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            width: 44%;
+            border-radius: 10px;
+            transition: all 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+            z-index: 0;
+        }
+        .stage-glow-wrap:hover .stage-glow-bar,
+        .stage-glow-wrap.active .stage-glow-bar {
+            width: 78%;
+        }
+
+        /* ألوان هادئة ومتزنة بعيدة تماماً عن الألوان الفسفورية */
+        .glow-all    .stage-glow-bar { background: #64748b; box-shadow: 0 2px 10px rgba(100, 116, 139, 0.32); }
+        .glow-early  .stage-glow-bar { background: #be123c; box-shadow: 0 2px 10px rgba(190, 18, 60, 0.32); }
+        .glow-junior .stage-glow-bar { background: #1d4ed8; box-shadow: 0 2px 10px rgba(29, 78, 216, 0.32); }
+        .glow-middle .stage-glow-bar { background: #047857; box-shadow: 0 2px 10px rgba(4, 120, 87, 0.32); }
+        .glow-senior .stage-glow-bar { background: #b45309; box-shadow: 0 2px 10px rgba(180, 83, 9, 0.32); }
 
         .stage-glass-btn {
             position: relative;
             z-index: 1;
             display: inline-flex;
             align-items: center;
-            gap: 0.55rem;
-            padding: 0.68rem 1.45rem;
+            justify-content: space-between;
+            gap: 0.65rem;
+            min-width: 155px;
+            padding: 0.58rem 1.25rem;
             border-radius: 9999px;
             font-family: 'Poppins', 'Tajawal', sans-serif;
-            font-size: 0.85rem;
+            font-size: 0.84rem;
             font-weight: 800;
             color: #ffffff;
-            background: rgba(18, 22, 42, 0.82);
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
-            border: 1px solid rgba(255, 255, 255, 0.22);
-            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25), inset 0 1px 1px rgba(255, 255, 255, 0.25);
+            background: rgba(23, 31, 51, 0.92);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.16), inset 0 1px 1px rgba(255, 255, 255, 0.18);
             cursor: pointer;
             overflow: hidden;
-            transition: transform 0.25s ease, background 0.25s ease;
+            transition: transform 0.22s ease, background 0.22s ease;
             white-space: nowrap;
         }
         .stage-glass-btn::before {
@@ -125,42 +163,75 @@
             position: absolute;
             top: 0;
             left: -15%;
-            width: 52%;
+            width: 50%;
             height: 100%;
-            background: linear-gradient(90deg, rgba(255,255,255,0.14), rgba(255,255,255,0.02));
+            background: linear-gradient(90deg, rgba(255,255,255,0.10), rgba(255,255,255,0.01));
             transform: skewX(-24deg);
             pointer-events: none;
         }
-        .stage-glow-wrap:hover .stage-glass-btn { transform: translateY(-2px); background: rgba(24, 30, 56, 0.9); }
-        .stage-glow-wrap.active .stage-glass-btn { background: rgba(15, 20, 40, 0.95); border-color: rgba(255, 255, 255, 0.55); }
+        .stage-glow-wrap:hover .stage-glass-btn {
+            transform: translateY(-1px);
+            background: rgba(30, 41, 66, 0.96);
+        }
+        .stage-glow-wrap.active .stage-glass-btn {
+            background: rgba(15, 23, 42, 0.98);
+            border-color: rgba(255, 255, 255, 0.45);
+        }
 
+        /* القائمة المنسدلة تظهر فوق الموقع بالكامل ولا تختفي خلف أي عنصر */
         .stage-dd-menu {
-            position: absolute;
-            top: calc(100% + 8px);
-            min-width: 195px;
-            background: rgba(15, 23, 42, 0.96);
-            backdrop-filter: blur(14px);
-            border: 1px solid rgba(255, 255, 255, 0.16);
+            position: fixed;
+            min-width: 215px;
+            max-height: 320px;
+            overflow-y: auto;
+            background: #1e293b;
+            border: 1px solid rgba(255, 255, 255, 0.18);
             border-radius: 1rem;
-            padding: 0.4rem;
-            box-shadow: 0 16px 35px rgba(0, 0, 0, 0.45);
-            z-index: 9999;
+            padding: 0.45rem;
+            box-shadow: 0 20px 45px rgba(0, 0, 0, 0.55);
+            z-index: 999999 !important;
         }
         .stage-dd-item {
             width: 100%;
             display: flex;
             align-items: center;
             justify-content: space-between;
-            padding: 0.52rem 0.85rem;
+            padding: 0.55rem 0.9rem;
             border-radius: 0.65rem;
-            font-size: 0.8rem;
+            font-size: 0.82rem;
             font-weight: 700;
             color: #e2e8f0;
             transition: all 0.15s;
             cursor: pointer;
         }
         .stage-dd-item:hover { background: rgba(255, 255, 255, 0.12); color: #ffffff; }
-        .stage-dd-item.selected { background: #e11d48; color: #ffffff; }
+        .stage-dd-item.selected { background: #be123c; color: #ffffff; }
+
+        /* شارات الصفوف السريعة بجانب زر كل مرحلة */
+        .quick-grade-pill {
+            padding: 0.35rem 0.8rem;
+            border-radius: 9999px;
+            font-size: 0.78rem;
+            font-weight: 800;
+            border: 1px solid rgba(148, 163, 184, 0.35);
+            background: #ffffff;
+            color: #334155;
+            transition: all 0.15s;
+            cursor: pointer;
+        }
+        html.dark .quick-grade-pill {
+            background: #1e293b;
+            border-color: #334155;
+            color: #cbd5e1;
+        }
+        .quick-grade-pill:hover {
+            border-color: #94a3b8;
+            transform: translateY(-1px);
+        }
+        .quick-grade-pill.selected-early  { background: #be123c; border-color: #be123c; color: #fff; }
+        .quick-grade-pill.selected-junior { background: #1d4ed8; border-color: #1d4ed8; color: #fff; }
+        .quick-grade-pill.selected-middle { background: #047857; border-color: #047857; color: #fff; }
+        .quick-grade-pill.selected-senior { background: #b45309; border-color: #b45309; color: #fff; }
 
         .stat-excl-btn { width: 30px; height: 22px; border-radius: 9999px; font-weight: 900; font-size: 13px; display: inline-flex; align-items: center; justify-content: center; transition: transform 0.15s; cursor: pointer; }
         .stat-excl-btn:hover { transform: scale(1.12); }
@@ -344,7 +415,8 @@
                     </div>
                 </div>
 
-                <div class="glass-panel rounded-2xl p-4 flex flex-wrap items-center justify-center sm:justify-start gap-4" id="stages-neon-bar"></div>
+                <!-- المراحل الدراسية: كل مرحلة في سطر مستقل بألوان هادئة وراقية -->
+                <div class="glass-panel rounded-2xl p-4 space-y-2.5" id="stages-neon-bar"></div>
 
                 <div class="flex flex-wrap items-center justify-between gap-3">
                     <div class="inline-flex items-center gap-1.5 bg-white/95 dark:bg-slate-900/95 p-1.5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
@@ -426,6 +498,9 @@
             </section>
         </main>
     </div>
+
+    <!-- القائمة المنسدلة العائمة للمراحل (تظهر فوق الصفحة بالكامل بلا قص أو اختفاء) -->
+    <div id="floating-stage-menu" class="stage-dd-menu hidden"></div>
 
     <!-- MODAL: التقارير الشاملة -->
     <div id="reports-modal" class="fixed inset-0 z-modal hidden flex items-center justify-center p-4 bg-slate-900/70 backdrop-blur-sm">
@@ -865,11 +940,12 @@
             document.addEventListener('click', (e) => {
                 if (!document.getElementById('notif-wrapper')?.contains(e.target)) document.getElementById('notif-dropdown')?.classList.add('hidden');
                 if (!document.getElementById('menu-wrapper')?.contains(e.target)) document.getElementById('menu-dropdown')?.classList.add('hidden');
-                if (!e.target.closest('.stage-dd-container') && openStageDropdown) {
-                    openStageDropdown = null;
-                    renderStagesNeonBar();
+                if (!e.target.closest('.stage-dd-trigger') && !e.target.closest('#floating-stage-menu')) {
+                    closeFloatingStageMenu();
                 }
             });
+            window.addEventListener('scroll', () => { if (openStageDropdown) closeFloatingStageMenu(); }, true);
+            window.addEventListener('resize', () => { if (openStageDropdown) closeFloatingStageMenu(); });
         });
 
         function handleLogoFallback(imgEl) {
@@ -1129,6 +1205,9 @@
         async function toggleTermActive(id, st) { if (!String(id).startsWith('t-')) { await supabaseClient.from('booklet_terms').update({ is_active: st }).eq('id', id); logActivity(`تغيير تفعيل فترة دراسية`); await loadAllData(); renderTermsAdminList(); } }
         async function toggleTermArchive(id, st) { if (!String(id).startsWith('t-')) { await supabaseClient.from('booklet_terms').update({ is_archived: st }).eq('id', id); logActivity(`أرشفة/استعادة فترة دراسية`); await loadAllData(); renderTermsAdminList(); } }
 
+        // =========================================================================
+        // المراحل الدراسية: كل مرحلة في سطر مستقل + قائمة منسدلة عائمة فوق كل العناصر
+        // =========================================================================
         function renderStagesNeonBar() {
             const bar = document.getElementById('stages-neon-bar');
             if (!bar) return;
@@ -1137,54 +1216,58 @@
             const currentGradeObj = gradesList.find(g => g.id === selectedGradeId);
 
             const stages = [
-                { key: 'early',  label: 'KG',     glow: 'glow-early' },
-                { key: 'junior', label: 'Junior', glow: 'glow-junior' },
-                { key: 'middle', label: 'Middle', glow: 'glow-middle' },
-                { key: 'senior', label: 'Senior', glow: 'glow-senior' }
+                { key: 'early',  label: 'KG Stage',     glow: 'glow-early',  selCls: 'selected-early' },
+                { key: 'junior', label: 'Junior Stage', glow: 'glow-junior', selCls: 'selected-junior' },
+                { key: 'middle', label: 'Middle Stage', glow: 'glow-middle', selCls: 'selected-middle' },
+                { key: 'senior', label: 'Senior Stage', glow: 'glow-senior', selCls: 'selected-senior' }
             ];
 
+            // سطر All Grades العلوي
             let html = `
-                <div class="stage-glow-wrap glow-all ${selectedGradeId === 'ALL' ? 'active' : ''}">
-                    <span class="stage-glow-bar"></span>
-                    <button type="button" onclick="selectGradePill('ALL')" class="stage-glass-btn">
-                        <span>All Grades</span>
-                        <span class="px-2 py-0.5 rounded-full text-[11px] bg-white/15">${termOrders.length}</span>
-                    </button>
+                <div class="flex items-center justify-between pb-1 border-b border-slate-200/70 dark:border-slate-800">
+                    <span class="text-xs font-extrabold text-slate-600 dark:text-slate-300">تصفية حسب المرحلة والصف الدراسي:</span>
+                    <div class="stage-glow-wrap glow-all ${selectedGradeId === 'ALL' ? 'active' : ''}">
+                        <span class="stage-glow-bar"></span>
+                        <button type="button" onclick="selectGradePill('ALL')" class="stage-glass-btn !min-w-[145px] !py-1.5">
+                            <span>All Grades</span>
+                            <span class="px-2 py-0.5 rounded-full text-[11px] bg-white/15">${termOrders.length}</span>
+                        </button>
+                    </div>
                 </div>
             `;
 
+            // كل مرحلة في سطر مستقل (KG في سطر، Junior في سطر، Middle في سطر، Senior في سطر)
             stages.forEach(st => {
                 const stGrades = gradesList.filter(g => g.stage === st.key);
                 const isStageSelected = currentGradeObj && currentGradeObj.stage === st.key;
-                const isOpen = openStageDropdown === st.key;
-                const btnText = isStageSelected ? currentGradeObj.name : st.label;
                 const stageOrdersCount = termOrders.filter(o => stGrades.some(g => g.id === o.grade_id)).length;
 
+                const quickPills = stGrades.map(g => {
+                    const gCnt = termOrders.filter(o => o.grade_id === g.id).length;
+                    const gSel = selectedGradeId === g.id;
+                    return `
+                        <button type="button" onclick="selectGradePill('${g.id}')" class="quick-grade-pill ${gSel ? st.selCls : ''}">
+                            ${g.name} <span class="opacity-75 ms-1">(${gCnt})</span>
+                        </button>
+                    `;
+                }).join('');
+
                 html += `
-                    <div class="relative stage-dd-container">
+                    <div class="stage-row-card">
                         <div class="stage-glow-wrap ${st.glow} ${isStageSelected ? 'active' : ''}">
                             <span class="stage-glow-bar"></span>
-                            <button type="button" onclick="toggleStageDropdown('${st.key}', event)" class="stage-glass-btn">
-                                <span>${btnText}</span>
-                                <span class="px-2 py-0.5 rounded-full text-[11px] bg-white/15">${stageOrdersCount}</span>
-                                <span class="text-[10px] opacity-80">▼</span>
+                            <button type="button" onclick="openFloatingStageMenu('${st.key}', this, event)" class="stage-dd-trigger stage-glass-btn">
+                                <span>${st.label}</span>
+                                <span class="flex items-center gap-1.5">
+                                    <span class="px-2 py-0.5 rounded-full text-[11px] bg-white/15">${stageOrdersCount}</span>
+                                    <span class="text-[10px] opacity-80">▼</span>
+                                </span>
                             </button>
                         </div>
 
-                        ${isOpen ? `
-                            <div class="stage-dd-menu ltr:left-0 rtl:right-0">
-                                ${stGrades.map(g => {
-                                    const gCnt = termOrders.filter(o => o.grade_id === g.id).length;
-                                    const gSel = selectedGradeId === g.id;
-                                    return `
-                                        <button type="button" onclick="selectGradePill('${g.id}')" class="stage-dd-item ${gSel ? 'selected' : ''}">
-                                            <span>${g.name}</span>
-                                            <span class="px-2 py-0.5 rounded-full text-[10px] ${gSel ? 'bg-white/25' : 'bg-white/10'}">${gCnt}</span>
-                                        </button>
-                                    `;
-                                }).join('')}
-                            </div>
-                        ` : ''}
+                        <div class="flex flex-wrap items-center gap-1.5">
+                            ${quickPills}
+                        </div>
                     </div>
                 `;
             });
@@ -1192,15 +1275,57 @@
             bar.innerHTML = html;
         }
 
-        function toggleStageDropdown(stageKey, e) {
+        function openFloatingStageMenu(stageKey, btnEl, e) {
             e.stopPropagation();
-            openStageDropdown = openStageDropdown === stageKey ? null : stageKey;
-            renderStagesNeonBar();
+            const menu = document.getElementById('floating-stage-menu');
+            if (openStageDropdown === stageKey && !menu.classList.contains('hidden')) {
+                closeFloatingStageMenu();
+                return;
+            }
+            openStageDropdown = stageKey;
+
+            const termOrders = getTermOrders();
+            const stGrades = gradesList.filter(g => g.stage === stageKey);
+
+            menu.innerHTML = stGrades.map(g => {
+                const gCnt = termOrders.filter(o => o.grade_id === g.id).length;
+                const gSel = selectedGradeId === g.id;
+                return `
+                    <button type="button" onclick="selectGradePill('${g.id}')" class="stage-dd-item ${gSel ? 'selected' : ''}">
+                        <span>${g.name}</span>
+                        <span class="px-2 py-0.5 rounded-full text-[10px] ${gSel ? 'bg-white/25' : 'bg-white/10'}">${gCnt}</span>
+                    </button>
+                `;
+            }).join('');
+
+            const rect = btnEl.getBoundingClientRect();
+            menu.classList.remove('hidden');
+
+            const menuWidth = menu.offsetWidth || 215;
+            let leftPos = rect.left;
+            if (leftPos + menuWidth > window.innerWidth - 12) {
+                leftPos = window.innerWidth - menuWidth - 12;
+            }
+            if (leftPos < 12) leftPos = 12;
+
+            let topPos = rect.bottom + 6;
+            const menuHeight = menu.offsetHeight || 220;
+            if (topPos + menuHeight > window.innerHeight - 12) {
+                topPos = Math.max(12, rect.top - menuHeight - 6);
+            }
+
+            menu.style.left = `${leftPos}px`;
+            menu.style.top = `${topPos}px`;
+        }
+
+        function closeFloatingStageMenu() {
+            openStageDropdown = null;
+            document.getElementById('floating-stage-menu')?.classList.add('hidden');
         }
 
         function selectGradePill(gradeId) {
             selectedGradeId = gradeId;
-            openStageDropdown = null;
+            closeFloatingStageMenu();
             renderStagesNeonBar();
             renderOrdersTable();
             renderMissingHeadView();
